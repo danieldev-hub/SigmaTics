@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sigmatics | Descriptive Statistics</title>
+    <link rel="stylesheet" href="css/landing_page.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <main class="app-shell">
+        <button class="menu-toggle" type="button" aria-label="Toggle sidebar" aria-controls="site-sidebar" aria-expanded="true">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <aside class="sidebar" id="site-sidebar" aria-label="Sigmatics navigation">
+            <a class="brand" href="landing_page.html" aria-label="Sigmatics home">
+                <img src="images/Sigmatics logo.png" alt="Sigmatics">
+            </a>
+
+            <nav class="analysis-nav" aria-label="Analysis type">
+                <a class="nav-item active" href="landing_page.html" aria-current="page">
+                    <img src="images/Descriptive icon.png" alt="">
+                    <span>Descriptive</span>
+                </a>
+                <button class="nav-item inferential-toggle" type="button" aria-expanded="false" aria-controls="inferential-menu" data-page-target="inferential">
+                    <img src="images/Inferential icon.png" alt="">
+                    <span>Inferential</span>
+                </button>
+
+                <div class="inferential-menu" id="inferential-menu" hidden>
+                    <button class="submenu-button" type="button" data-page-target="pearson-correlation">Pearson Correlation</button>
+                    <button class="submenu-button" type="button" data-page-target="anova">ANOVA</button>
+                    <div class="test-group">
+                        <button class="test-heading" type="button" aria-expanded="false" aria-controls="t-test-menu" data-page-target="t-test">T-Test</button>
+                        <div class="t-test-menu" id="t-test-menu" hidden>
+                            <button type="button" data-page-target="one-sample">One Sample</button>
+                            <button type="button" data-page-target="two-sample">Two Sample</button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <p class="copyright">&copy; 2026 BSCS 302A<br>All Right Reserved</p>
+        </aside>
+
+        <section class="workspace descriptive-workspace active-workspace" aria-label="Descriptive statistics workspace" data-page-view="descriptive">
+            <div class="left-panel">
+                <section class="panel input-panel" aria-labelledby="input-title">
+                    <h1 id="input-title">Input Method</h1>
+
+                    <form id="stats-form" class="input-grid" data-backend-form="descriptive-statistics">
+                        <div class="manual-entry">
+                            <label class="radio-label" for="manual-entry">
+                                <input id="manual-entry" name="inputMethod" type="radio" value="manual" checked>
+                                <span class="radio-dot" aria-hidden="true"></span>
+                                <span>Manual Entry</span>
+                            </label>
+
+                            <textarea
+                                id="manual-data"
+                                name="manualData"
+                                data-backend-input="manual-data"
+                                placeholder="Enter values separated by commas, spaces, or line breaks (e.g., 1, 2, 3, 4, 5)"
+                                aria-label="Manual data input">1, 2, 3, 4, 5</textarea>
+
+                            <button class="btn calculate-btn" type="submit" data-backend-action="calculate">Calculate</button>
+                        </div>
+
+                        <div class="upload-entry">
+                            <label class="radio-label" for="csv-entry">
+                                <input id="csv-entry" name="inputMethod" type="radio" value="csv">
+                                <span class="radio-dot" aria-hidden="true"></span>
+                                <span>Upload CSV</span>
+                            </label>
+
+                            <input id="csv-file" name="csvFile" type="file" accept=".csv,text/csv" hidden data-backend-input="csv-file">
+                            <button class="upload-box" type="button" id="upload-trigger" aria-describedby="attachment-status">
+                                <span class="upload-icon" aria-hidden="true">↑</span>
+                                <span>Upload</span>
+                            </button>
+                            <p id="attachment-status" class="attachment-status" data-backend-file-preview>No file attached</p>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel summary-panel" aria-labelledby="summary-title" data-backend-output="data-summary">
+                    <h2 id="summary-title">Data Summary</h2>
+
+                    <div class="summary-grid">
+                        <dl>
+                            <div><dt>n:</dt><dd id="summary-n">5</dd></div>
+                            <div><dt>Mean:</dt><dd id="summary-mean">3</dd></div>
+                            <div><dt>Median:</dt><dd id="summary-median">3</dd></div>
+                            <div><dt>Mode:</dt><dd id="summary-mode">n/a</dd></div>
+                            <div><dt>Range:</dt><dd id="summary-range">4</dd></div>
+                        </dl>
+
+                        <dl>
+                            <div class="section-label"><dt>Quartiles</dt><dd></dd></div>
+                            <div><dt>Q1:</dt><dd id="summary-q1">2</dd></div>
+                            <div><dt>Q2:</dt><dd id="summary-q2">3</dd></div>
+                            <div><dt>Q3:</dt><dd id="summary-q3">4</dd></div>
+                        </dl>
+
+                        <dl>
+                            <div><dt>Variance:</dt><dd id="summary-variance">2</dd></div>
+                            <div><dt>Std Deviation:</dt><dd id="summary-std">1.41</dd></div>
+                            <div><dt>Percentile:</dt><dd id="summary-percentile">--</dd></div>
+                        </dl>
+                    </div>
+
+                    <button class="btn frequency-btn" type="button">Frequency Table</button>
+                </section>
+            </div>
+
+            <section class="panel visualization-panel" aria-labelledby="visualization-title" data-backend-output="data-visualization">
+                <h2 id="visualization-title">Data Visualization</h2>
+
+                <div class="chart-tabs" role="tablist" aria-label="Chart type">
+                    <button class="chart-tab active" type="button" role="tab" aria-selected="true" data-chart-tab="histogram">
+                        <img src="images/Histogram icon.png" alt="">
+                        <span>Histogram</span>
+                    </button>
+                    <button class="chart-tab" type="button" role="tab" aria-selected="false" data-chart-tab="pie">
+                        <img src="images/Pie chart icon.png" alt="">
+                        <span>Pie Chart</span>
+                    </button>
+                    <button class="chart-tab" type="button" role="tab" aria-selected="false" data-chart-tab="line">
+                        <img src="images/Line graph icon.png" alt="">
+                        <span>Line Graph</span>
+                    </button>
+                    <button class="chart-tab" type="button" role="tab" aria-selected="false" data-chart-tab="bar">
+                        <img src="images/Bar graph icon.png" alt="">
+                        <span>Bar Graph</span>
+                    </button>
+                </div>
+
+                <div class="chart-stage">
+                    <div class="chart-view active" data-chart-view="histogram" aria-label="Histogram placeholder">
+                        <div class="chart-legend">
+                            <span><i class="legend-dot blue"></i>Desktop</span>
+                            <span><i class="legend-dot purple"></i>Mobile</span>
+                        </div>
+                        <div class="axis-chart histogram-chart" data-backend-chart="histogram">
+                            <div class="y-labels" aria-hidden="true">
+                                <span>4,000</span><span>3,000</span><span>2,000</span><span>1,000</span><span>0</span>
+                            </div>
+                            <div class="plot-area">
+                                <div class="grid-line"></div>
+                                <div class="grid-line"></div>
+                                <div class="grid-line"></div>
+                                <div class="bar-group">
+                                    <button class="bar blue-bar" style="--bar-height: 100%;" data-value="4000" data-percent="100%"><span>100%</span></button>
+                                    <button class="bar purple-bar" style="--bar-height: 64%;" data-value="2500" data-percent="64%"><span>64%</span></button>
+                                    <strong>Jan</strong>
+                                </div>
+                                <div class="bar-group">
+                                    <button class="bar blue-bar" style="--bar-height: 80%;" data-value="3200" data-percent="80%"><span>80%</span></button>
+                                    <button class="bar purple-bar" style="--bar-height: 43%;" data-value="1700" data-percent="43%"><span>43%</span></button>
+                                    <strong>Feb</strong>
+                                </div>
+                                <div class="bar-group">
+                                    <button class="bar blue-bar" style="--bar-height: 54%;" data-value="2200" data-percent="54%"><span>54%</span></button>
+                                    <button class="bar purple-bar" style="--bar-height: 30%;" data-value="1200" data-percent="30%"><span>30%</span></button>
+                                    <strong>Mar</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-baseline" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="chart-view" data-chart-view="pie" aria-label="Pie chart placeholder">
+                        <div class="pie-placeholder" data-backend-chart="pie">
+                            <span class="slice-label red">38%</span>
+                            <span class="slice-label yellow">25%</span>
+                            <span class="slice-label blue">24%</span>
+                            <span class="slice-label green">13%</span>
+                        </div>
+                    </div>
+
+                    <div class="chart-view" data-chart-view="line" aria-label="Line graph placeholder">
+                        <div class="line-placeholder" data-backend-chart="line">
+                            <svg viewBox="0 0 640 300" role="img" aria-label="Line graph placeholder">
+                                <polyline points="30,235 120,190 205,205 300,130 395,150 500,78 610,62"></polyline>
+                                <g>
+                                    <circle cx="30" cy="235" r="8"></circle>
+                                    <circle cx="120" cy="190" r="8"></circle>
+                                    <circle cx="205" cy="205" r="8"></circle>
+                                    <circle cx="300" cy="130" r="8"></circle>
+                                    <circle cx="395" cy="150" r="8"></circle>
+                                    <circle cx="500" cy="78" r="8"></circle>
+                                    <circle cx="610" cy="62" r="8"></circle>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="chart-view" data-chart-view="bar" aria-label="Bar graph placeholder">
+                        <div class="simple-bar-placeholder" data-backend-chart="bar">
+                            <span style="--height: 28%"></span>
+                            <span style="--height: 42%"></span>
+                            <span style="--height: 78%"></span>
+                            <span style="--height: 92%"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="interpretation" id="chart-interpretation" data-backend-output="chart-interpretation">[Interpretation of the graphs]</p>
+
+                <a class="btn export-btn" href="exporting_page.html" data-backend-action="export">Export</a>
+            </section>
+        </section>
+
+        <section class="pearson-workspace" aria-label="Pearson correlation workspace" data-page-view="pearson-correlation" hidden>
+            <div class="pearson-top">
+                <section class="pearson-input-area" aria-labelledby="pearson-input-title">
+                    <form id="pearson-form" data-backend-form="pearson-correlation">
+                        <div class="pearson-input-card panel">
+                            <h1 id="pearson-input-title">Input Method</h1>
+
+                            <div class="pearson-methods" role="radiogroup" aria-label="Pearson input method">
+                                <label class="radio-label compact-radio" for="pearson-manual-entry">
+                                    <input id="pearson-manual-entry" name="pearsonInputMethod" type="radio" value="manual" checked>
+                                    <span class="radio-dot" aria-hidden="true"></span>
+                                    <span>Manual Entry</span>
+                                </label>
+
+                                <label class="radio-label compact-radio" for="pearson-csv-entry">
+                                    <input id="pearson-csv-entry" name="pearsonInputMethod" type="radio" value="csv">
+                                    <span class="radio-dot" aria-hidden="true"></span>
+                                    <span>Upload CSV</span>
+                                </label>
+                            </div>
+
+                            <textarea
+                                id="pearson-manual-data"
+                                name="pearsonManualData"
+                                data-backend-input="pearson-manual-data"
+                                placeholder="Type X and Y pairs here. Example:&#10;1, 50&#10;2, 55&#10;3, 65"></textarea>
+
+                            <div class="pearson-upload-row">
+                                <input id="pearson-csv-file" name="pearsonCsvFile" type="file" accept=".csv,text/csv" hidden data-backend-input="pearson-csv-file">
+                                <button class="upload-box pearson-upload-box" type="button" id="pearson-upload-trigger" aria-describedby="pearson-attachment-status">
+                                    <span class="upload-icon" aria-hidden="true">&uarr;</span>
+                                    <span>Upload</span>
+                                </button>
+                                <p id="pearson-attachment-status" class="attachment-status" data-backend-file-preview>No file attached</p>
+                            </div>
+
+                            <label class="field-label" for="pearson-pair-count">Number of Data Pairs (n):</label>
+                            <input id="pearson-pair-count" class="number-input" name="pairCount" type="number" min="1" max="100" value="5" data-backend-input="pearson-n">
+                        </div>
+
+                        <section class="pearson-values-card panel" aria-labelledby="xy-values-title">
+                            <h2 id="xy-values-title">Input your X and Y values below.</h2>
+                            <div class="pearson-table-wrap">
+                                <table class="pearson-data-table" aria-label="X and Y value inputs">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">X</th>
+                                            <th scope="col">Y</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pearson-values-body" data-backend-input="pearson-xy-values"></tbody>
+                                </table>
+                            </div>
+
+                            <label class="field-label" for="pearson-alpha">Significance Level (Alpha)</label>
+                            <select id="pearson-alpha" name="alpha" data-backend-input="pearson-alpha">
+                                <option value="0.05" selected>0.05</option>
+                                <option value="0.01">0.01</option>
+                                <option value="0.10">0.10</option>
+                            </select>
+
+                            <button class="btn pearson-calculate-btn" type="submit" data-backend-action="calculate-pearson">Calculate Pearson r</button>
+                        </section>
+                    </form>
+                </section>
+
+                <section class="pearson-summation panel" aria-labelledby="summation-title" data-backend-output="pearson-summation-table">
+                    <div class="summation-heading">
+                        <h2 id="summation-title">Summation Table</h2>
+                        <button class="download-summary-btn" type="button" id="download-summation-table" data-backend-action="download-summation-table">
+                                    <span aria-hidden="true">&darr;</span>
+                            <span>Download Summary Table</span>
+                        </button>
+                    </div>
+
+                    <div class="summation-table-wrap">
+                        <table class="summation-table" aria-label="Pearson summation table">
+                            <thead>
+                                <tr>
+                                    <th scope="col"></th>
+                                    <th scope="col">X</th>
+                                    <th scope="col">Y</th>
+                                    <th scope="col">X&sup2;</th>
+                                    <th scope="col">Y&sup2;</th>
+                                    <th scope="col">XY</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pearson-summation-body"></tbody>
+                            <tfoot>
+                                <tr>
+                                    <th scope="row">TOTAL</th>
+                                    <td data-backend-output="sum-x">0</td>
+                                    <td data-backend-output="sum-y">0</td>
+                                    <td data-backend-output="sum-x2">0</td>
+                                    <td data-backend-output="sum-y2">0</td>
+                                    <td data-backend-output="sum-xy">0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <section class="pearson-results" id="pearson-results" data-backend-output="pearson-results">
+                <h2>Step-by-Step Solution</h2>
+                <div class="solution-grid">
+                    <article class="solution-card panel">
+                        <h3>Pearson r Formula Substitution</h3>
+                        <p>r = (n&Sigma;xy - (&Sigma;x)(&Sigma;y)) / &radic;([n&Sigma;x&sup2; - (&Sigma;x)&sup2;][n&Sigma;y&sup2; - (&Sigma;y)&sup2;])</p>
+                        <p data-backend-output="pearson-r-substitution">r = (0 - 0) / &radic;([0 - 0][0 - 0])</p>
+                        <div class="computed-row">
+                            <span>Computed:</span>
+                            <output id="pearson-r-result" data-backend-output="pearson-r">0</output>
+                        </div>
+                    </article>
+
+                    <article class="solution-card panel">
+                        <h3>Significance Test (t-test) Formula:</h3>
+                        <p>t = r&radic;(n - 2) / &radic;(1 - r&sup2;)</p>
+                        <p data-backend-output="pearson-t-substitution">t = 0&radic;(0 - 2) / &radic;(1 - 0&sup2;)</p>
+                        <div class="computed-row">
+                            <span>Computed:</span>
+                            <output id="pearson-t-result" data-backend-output="pearson-t">0</output>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="summary-report-heading">
+                    <h2>Summary Report</h2>
+                </div>
+
+                <div class="pearson-report-grid">
+                    <section class="report-left">
+                        <div class="report-box given-data panel" data-backend-output="pearson-given-data">
+                            <strong>GIVEN DATA:</strong>
+                            <p>X: <span id="report-x-values">[0]</span></p>
+                            <p>Y: <span id="report-y-values">[0]</span></p>
+                            <p>n = <span id="report-n-value">0</span></p>
+                        </div>
+
+                        <div class="report-box panel" data-backend-output="pearson-summations">
+                            <strong>SUMMATIONS:</strong>
+                            <p>&Sigma;x = <span>0</span></p>
+                            <p>&Sigma;y = <span>0</span></p>
+                            <p>&Sigma;xy = <span>0</span></p>
+                            <p>&Sigma;x&sup2; = <span>0</span></p>
+                            <p>&Sigma;y&sup2; = <span>0</span></p>
+                        </div>
+
+                        <div class="result-rule-list">
+                            <p><span class="purple-marker" aria-hidden="true"></span>Pearson r: <span data-backend-output="pearson-r-summary">0</span> <span class="arrow-marker" aria-hidden="true">&rarr;</span> <span class="pill-result" data-backend-output="pearson-interpretation">Pending interpretation</span></p>
+                            <p><span class="purple-marker" aria-hidden="true"></span>Decision Rule: <span data-backend-output="pearson-decision-rule">0</span></p>
+                        </div>
+                    </section>
+
+                    <section class="plot-panel" aria-labelledby="scatter-title">
+                        <h3 id="scatter-title">Scatter Plot &amp; Regression Line</h3>
+                        <div class="scatter-placeholder panel" data-backend-chart="pearson-scatter-regression"></div>
+                    </section>
+                </div>
+
+                 <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+                <button class="btn export-btn" type="button">Export</button>
+            </div>
+
+            </section>
+        </section>
+
+        <section class="anova-workspace" aria-label="ANOVA workspace" data-page-view="anova" hidden>
+            <div class="anova-interface">
+                <section class="anova-screen anova-input-screen">
+                    <form id="anova-form" data-backend-form="anova">
+                        <div class="anova-input-top">
+                        <section class="anova-input-card panel" aria-labelledby="anova-input-title">
+                            <h1 id="anova-input-title">Input Method</h1>
+                            <div class="pearson-methods" role="radiogroup" aria-label="ANOVA input method">
+                                <label class="radio-label compact-radio" for="anova-manual-entry">
+                                    <input id="anova-manual-entry" name="anovaInputMethod" type="radio" value="manual" checked>
+                                    <span class="radio-dot" aria-hidden="true"></span>
+                                    <span>Manual Entry</span>
+                                </label>
+
+                                <label class="radio-label compact-radio" for="anova-csv-entry">
+                                    <input id="anova-csv-entry" name="anovaInputMethod" type="radio" value="csv">
+                                    <span class="radio-dot" aria-hidden="true"></span>
+                                    <span>Upload CSV</span>
+                                </label>
+                            </div>
+
+                            <textarea
+                                id="anova-manual-data"
+                                name="anovaManualData"
+                                data-backend-input="anova-manual-data"
+                                placeholder="Type group values by row. Example:&#10;60, 75, 90&#10;65, 80, 95"></textarea>
+
+                            <div class="pearson-upload-row">
+                                <input id="anova-csv-file" name="anovaCsvFile" type="file" accept=".csv,text/csv" hidden data-backend-input="anova-csv-file">
+                                <button class="upload-box pearson-upload-box" type="button" id="anova-upload-trigger" aria-describedby="anova-attachment-status">
+                                    <span class="upload-icon" aria-hidden="true">&uarr;</span>
+                                    <span>Upload</span>
+                                </button>
+                                <p id="anova-attachment-status" class="attachment-status" data-backend-file-preview>No file attached</p>
+                            </div>
+                        </section>
+
+                        <section class="anova-controls" aria-label="ANOVA table dimensions">
+                            <label class="field-label" for="anova-group-count">Number of Groups (k):</label>
+                            <input id="anova-group-count" class="number-input" name="groupCount" type="number" min="2" max="12" value="3" data-backend-input="anova-k">
+
+                            <label class="field-label" for="anova-sample-count">Samples per Group (n)</label>
+                            <input id="anova-sample-count" class="number-input" name="samplesPerGroup" type="number" min="1" max="100" value="4" data-backend-input="anova-n">
+                        </section>
+                    </div>
+
+                    <section class="anova-data-card panel" aria-labelledby="anova-data-title">
+                        <div class="anova-table-wrap">
+                            <table class="anova-data-table" aria-label="ANOVA data input table">
+                                <thead id="anova-data-head"></thead>
+                                <tbody id="anova-data-body" data-backend-input="anova-group-values"></tbody>
+                            </table>
+                        </div>
+                        <p id="anova-data-title">Input your data values below</p>
+                    </section>
+
+                    <div class="anova-bottom-row">
+                        <div>
+                            <label class="field-label" for="anova-alpha">Significance Level (Alpha)</label>
+                            <select id="anova-alpha" name="alpha" data-backend-input="anova-alpha">
+                                <option value="0.10">0.10</option>
+                                <option value="0.05" selected>0.05</option>
+                                <option value="0.01">0.01</option>
+                                <option value="0.001">0.001</option>
+                            </select>
+                        </div>
+
+                        <button class="btn anova-calculate-btn" type="submit" data-backend-action="calculate-anova">Calculate ANOVA</button>
+                    </div>
+                    </form>
+                </section>
+
+                <section class="anova-screen anova-solution-screen" id="anova-solution" data-backend-output="anova-solution">
+                    <h2>Mean of Each Group</h2>
+                    <div class="anova-table-wrap">
+                        <table class="anova-data-table anova-mean-table" aria-label="Mean of each ANOVA group">
+                            <thead id="anova-mean-head"></thead>
+                            <tbody>
+                                <tr id="anova-mean-row" data-backend-output="anova-group-means"></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grand-mean-row">
+                        <span>Grand Mean (GM):</span>
+                        <output data-backend-output="anova-grand-mean">0</output>
+                    </div>
+
+                    <h2>Step-by-Step Solution</h2>
+                    <section class="anova-solution-card panel">
+                        <div>
+                            <h3>Degrees of Freedom</h3>
+                            <p><em>df between</em> = k - 1 = <span data-backend-output="anova-df-between-formula">0</span></p>
+                            <p><em>df within</em> = N - k = <span data-backend-output="anova-df-within-formula">0</span></p>
+                            <p><em>df total</em> = N - 1 = <span data-backend-output="anova-df-total-formula">0</span></p>
+
+                            <h3>Sum of Squares (SS)</h3>
+                            <p>SSBetween = n&Sigma;(x&#772;<sub>i</sub> - GM)&sup2;</p>
+                            <p><strong>&rarr; SSBetween = <span data-backend-output="anova-ss-between">0</span></strong></p>
+                            <p>SSWithin = &Sigma;&Sigma;(x - x&#772;<sub>i</sub>)&sup2;</p>
+                            <p><strong>&rarr; SSWithin = <span data-backend-output="anova-ss-within">0</span></strong></p>
+                        </div>
+
+                        <div>
+                            <h3>Mean Squares (MS)</h3>
+                            <p>MSBetween = SSBetween / DFBetween</p>
+                            <p>MSWithin = SSWithin / DFWithin</p>
+
+                            <h3>Computed F-Statistic</h3>
+                            <p>F = MSBetween / MSWithin</p>
+                        </div>
+
+                        <div>
+                            <p><strong>MSBetween = <span data-backend-output="anova-ms-between-formula">0 / 0</span></strong></p>
+                            <p>MSBetween = <span data-backend-output="anova-ms-between">0</span></p>
+                            <p><strong>MSWithin = <span data-backend-output="anova-ms-within-formula">0 / 0</span></strong></p>
+                            <p>MSWithin = <span data-backend-output="anova-ms-within">0</span></p>
+                            <p><strong>F = <span data-backend-output="anova-f-formula">0 / 0</span> = <span data-backend-output="anova-f-statistic">0</span></strong></p>
+                        </div>
+                    </section>
+                </section>
+
+                <section class="anova-screen anova-final-screen" data-backend-output="anova-final-table">
+                    <div class="summation-heading">
+                        <h2>The Final ANOVA Table</h2>
+                        <button class="download-summary-btn" type="button" id="download-anova-table" data-backend-action="download-anova-table">
+                            <span aria-hidden="true">&darr;</span>
+                            <span>Download ANOVA Table</span>
+                        </button>
+                    </div>
+
+                    <div class="anova-table-wrap">
+                        <table class="anova-data-table final-anova-table" aria-label="Final ANOVA table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Source</th>
+                                    <th scope="col">SS</th>
+                                    <th scope="col">DF</th>
+                                    <th scope="col">MS</th>
+                                    <th scope="col">Computed F</th>
+                                    <th scope="col">Critical F</th>
+                                </tr>
+                            </thead>
+                            <tbody id="anova-final-body">
+                                <tr>
+                                    <th scope="row">Between Groups</th>
+                                    <td data-backend-output="anova-final-ss-between">000.000</td>
+                                    <td data-backend-output="anova-final-df-between">000.000</td>
+                                    <td data-backend-output="anova-final-ms-between">000.000</td>
+                                    <td data-backend-output="anova-final-computed-f">000.000</td>
+                                    <td data-backend-output="anova-final-critical-f">000.000</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Within Group</th>
+                                    <td data-backend-output="anova-final-ss-within">000.000</td>
+                                    <td data-backend-output="anova-final-df-within">000.000</td>
+                                    <td data-backend-output="anova-final-ms-within">000.000</td>
+                                    <td data-backend-output="anova-final-within-f">000.000</td>
+                                    <td data-backend-output="anova-final-within-critical-f">000.000</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Total</th>
+                                    <td data-backend-output="anova-final-ss-total">000.000</td>
+                                    <td data-backend-output="anova-final-df-total">000.000</td>
+                                    <td data-backend-output="anova-final-ms-total">000.000</td>
+                                    <td data-backend-output="anova-final-total-f">000.000</td>
+                                    <td data-backend-output="anova-final-total-critical-f">000.000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <section class="hypothesis-box panel" data-backend-output="anova-hypothesis-decision">
+                        <h3>Hypothesis Decision</h3>
+                        <p>Decision sentence placeholder based on the computed F and critical F values.</p>
+                        <p>Conclusion sentence placeholder based on backend computation.</p>
+                    </section>
+
+                    <h2>Critical Value Look-Up Table Segment</h2>
+                    <div class="anova-table-wrap" data-backend-output="anova-critical-lookup">
+                        <table class="anova-data-table critical-table" aria-label="Critical value look-up table segment">
+                            <thead>
+                                <tr>
+                                    <th scope="col"></th>
+                                    <th scope="col">df1=1</th>
+                                    <th scope="col">df1=2</th>
+                                    <th scope="col">df1=3</th>
+                                    <th scope="col">df1=4</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><th scope="row">df2=8</th><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+                                <tr><th scope="row">df2=9</th><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+                                <tr><th scope="row">df2=10</th><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+                                <tr><th scope="row">df2=11</th><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="anova-screen anova-tukey-screen" data-backend-output="anova-tukey-results">
+                    <h2>Group Distribution (Box Plot)</h2>
+                    <div class="boxplot-placeholder" data-backend-chart="anova-box-plot"></div>
+
+                    <div class="summation-heading">
+                        <div>
+                            <h2>Tukey HSD Post-Hoc Test</h2>
+                            <p>Tukey HSD Value: <span data-backend-output="tukey-hsd-value">0.0000</span></p>
+                        </div>
+                        <button class="download-summary-btn" type="button" id="download-tukey-results" data-backend-action="download-tukey-results">
+                            <span aria-hidden="true">&darr;</span>
+                            <span>Download Tukey Results as Excel</span>
+                        </button>
+                    </div>
+
+                    <div class="anova-table-wrap">
+                        <table class="anova-data-table tukey-table" aria-label="Tukey HSD comparison table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Comparison</th>
+                                    <th scope="col">Difference</th>
+                                    <th scope="col">Result</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tukey-results-body" data-backend-output="tukey-comparisons"></tbody>
+                        </table>
+                    </div>
+
+                    <section class="hypothesis-box panel" data-backend-output="anova-final-conclusion">
+                        <h3>Final Conclusion</h3>
+                        <p>Final conclusion placeholder based on the Tukey HSD backend results.</p>
+                    </section>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+                        <button class="btn export-btn" type="button">Export</button>
+                    </div>
+
+
+                </section>
+            </div>
+        </section>
+
+        <section class="ttest-workspace" aria-label="One sample T-test workspace" data-page-view="one-sample" hidden>
+            <form id="one-sample-form" class="ttest-interface" data-backend-form="one-sample-t-test">
+                <section class="ttest-input-screen" aria-labelledby="ttest-input-title">
+                    <div class="ttest-input-grid">
+                        <section class="ttest-input-card panel">
+                            <h1 id="ttest-input-title">Input Method</h1>
+
+                            <div class="ttest-method-grid" role="radiogroup" aria-label="T-test type">
+                                <label class="radio-label compact-radio" for="ttest-one-sample-radio">
+                                    <input id="ttest-one-sample-radio" name="ttestMode" type="radio" value="one-sample" checked>
+                                    <span class="radio-dot" aria-hidden="true"></span>
+                                    <span>One Sample</span>
+                                </label>
+
+                                <label class="radio-label compact-radio" for="ttest-upload-csv-radio">
+                                    <input id="ttest-upload-csv-radio" name="ttestInputSource" type="radio" value="csv">
+                                    <span class="radio-dot" aria-hidden="true"></span>
+                                    <span>Upload CSV</span>
+                                </label>
+
+                                <label class="radio-label compact-radio" for="ttest-two-sample-radio">
+                                    <input id="ttest-two-sample-radio" name="ttestMode" type="radio" value="two-sample">
+                                    <span class="radio-dot" aria-hidden="true"></span>
+                                    <span>Two Sample</span>
+                                </label>
+
+                                <div class="pearson-upload-row">
+                                    <input id="ttest-csv-file" name="ttestCsvFile" type="file" accept=".csv,text/csv" hidden data-backend-input="one-sample-csv-file">
+                                    <button class="upload-box pearson-upload-box" type="button" id="ttest-upload-trigger" aria-describedby="ttest-attachment-status">
+                                        <span class="upload-icon" aria-hidden="true">&uarr;</span>
+                                        <span>Upload</span>
+                                    </button>
+                                    <p id="ttest-attachment-status" class="attachment-status" data-backend-file-preview>No file attached</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="ttest-controls" aria-label="One sample T-test settings">
+                            <label class="field-label" for="ttest-alpha">Significance Level (Alpha)</label>
+                            <select id="ttest-alpha" name="alpha" data-backend-input="one-sample-alpha">
+                                <option value="0.10">0.10</option>
+                                <option value="0.05" selected>0.05</option>
+                                <option value="0.01">0.01</option>
+                                <option value="0.001">0.001</option>
+                            </select>
+
+                            <label class="field-label" for="ttest-hypothesized-mean">Hypothesized Population Mean ( Target Score )</label>
+                            <input id="ttest-hypothesized-mean" class="number-input" name="hypothesizedMean" type="number" step="any" placeholder="0" value="0" data-backend-input="one-sample-target-mean">
+
+                            <button class="btn ttest-calculate-btn" type="submit" data-backend-action="calculate-one-sample-t-test">Calculate T-test</button>
+                        </section>
+                    </div>
+
+                    <section class="ttest-data-card panel" id="one-sample-input-panel" aria-labelledby="one-sample-title" data-ttest-mode-panel="one-sample">
+                        <h2 id="one-sample-title">One Sample Test</h2>
+
+                        <label class="ttest-text-label" for="ttest-sample-data">Sample Data</label>
+                        <textarea
+                            id="ttest-sample-data"
+                            name="sampleData"
+                            data-backend-input="one-sample-data"
+                            placeholder="Enter sample values separated by commas, spaces, or line breaks (e.g., 10, 20, 30, 40, 50)"></textarea>
+
+                        
+                    </section>
+
+                    <section class="ttest-data-card panel" id="two-sample-input-panel" aria-labelledby="two-sample-title" data-ttest-mode-panel="two-sample" hidden>
+                        <h2 id="two-sample-title">Two Sample Test</h2>
+
+                        <label class="ttest-text-label" for="ttest-group-one-data">Group 1 Data (Traditional)</label>
+                        <textarea
+                            id="ttest-group-one-data"
+                            name="groupOneData"
+                            data-backend-input="two-sample-group-one-data"
+                            placeholder="Enter Group 1 values separated by commas, spaces, or line breaks (e.g., 10, 20, 30, 40, 50)"></textarea>
+
+                        <label class="ttest-text-label" for="ttest-group-two-data">Group 2 Data (Online)</label>
+                        <textarea
+                            id="ttest-group-two-data"
+                            name="groupTwoData"
+                            data-backend-input="two-sample-group-two-data"
+                            placeholder="Enter Group 2 values separated by commas, spaces, or line breaks (e.g., 10, 20, 30, 40, 50)"></textarea>
+                    </section>
+                </section>
+
+                <section class="ttest-results-screen" id="one-sample-results" data-backend-output="one-sample-results">
+                    <div class="ttest-results-panel" data-ttest-result-panel="one-sample">
+                        <h2>1. Sample Summary</h2>
+                        <div class="sample-summary-grid panel" data-backend-output="one-sample-summary">
+                        <p>Data : <output data-backend-output="one-sample-count">0</output></p>
+                        <p>Mean : <output data-backend-output="one-sample-mean">0</output></p>
+                        <p>Standard Deviation : <output data-backend-output="one-sample-std">0</output></p>
+                        </div>
+                    </div>
+
+                    <div class="ttest-results-panel" data-ttest-result-panel="two-sample" hidden>
+                        <h2>1. Group Summary</h2>
+                        <div class="ttest-table-wrap">
+                            <table class="ttest-result-table group-summary-table" aria-label="Two sample group summary table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Group</th>
+                                        <th scope="col">Count (n)</th>
+                                        <th scope="col">Mean</th>
+                                        <th scope="col">Variance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row">Group 1</th>
+                                        <td data-backend-output="two-sample-group-one-count">0</td>
+                                        <td data-backend-output="two-sample-group-one-mean">0</td>
+                                        <td data-backend-output="two-sample-group-one-variance">0</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Group 2</th>
+                                        <td data-backend-output="two-sample-group-two-count">0</td>
+                                        <td data-backend-output="two-sample-group-two-mean">0</td>
+                                        <td data-backend-output="two-sample-group-two-variance">0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="summation-heading">
+                        <h2>2. T-Test Results</h2>
+                        <button class="download-summary-btn" type="button" id="download-ttest-table" data-backend-action="download-t-test-table">
+                            <span aria-hidden="true">&darr;</span>
+                            <span>Download T-test Table</span>
+                        </button>
+                    </div>
+
+                    <div class="ttest-table-wrap">
+                        <table class="ttest-result-table" aria-label="One sample T-test result table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Test Type</th>
+                                    <th scope="col">Target Mean</th>
+                                    <th scope="col">df</th>
+                                    <th scope="col">Computed T</th>
+                                    <th scope="col">Critical t</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-ttest-result-panel="one-sample">
+                                    <th scope="row" data-backend-output="one-sample-test-type">One Sample</th>
+                                    <td data-backend-output="one-sample-target-mean-result">0</td>
+                                    <td data-backend-output="one-sample-df">0</td>
+                                    <td data-backend-output="one-sample-computed-t">0</td>
+                                    <td data-backend-output="one-sample-critical-value">0</td>
+                                </tr>
+                                <tr data-ttest-result-panel="two-sample" hidden>
+                                    <th scope="row" data-backend-output="two-sample-test-type">Two Sample</th>
+                                    <td data-backend-output="two-sample-target-mean-result">0</td>
+                                    <td data-backend-output="two-sample-df">0</td>
+                                    <td data-backend-output="two-sample-computed-t">0</td>
+                                    <td data-backend-output="two-sample-critical-value">0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <section class="hypothesis-box panel ttest-decision-box" data-backend-output="t-test-hypothesis-decision">
+                        <h3>Hypothesis Decision</h3>
+                        <p data-backend-output="t-test-decision-sentence">Decision sentence placeholder based on the computed t-test result.</p>
+                        <p data-backend-output="t-test-conclusion-sentence">Conclusion sentence placeholder based on backend computation.</p>
+                    </section>
+
+                    <h2>3. Data Distribution</h2>
+                    <section class="ttest-chart-panel" data-backend-output="one-sample-data-distribution">
+                        <div class="ttest-chart-tabs" role="tablist" aria-label="One sample chart type">
+                            <button class="ttest-chart-tab active" type="button" role="tab" aria-selected="true" data-ttest-chart-tab="histogram">Histogram</button>
+                            <button class="ttest-chart-tab" type="button" role="tab" aria-selected="false" data-ttest-chart-tab="pie">Pie Chart</button>
+                            <button class="ttest-chart-tab" type="button" role="tab" aria-selected="false" data-ttest-chart-tab="line">Line Graph</button>
+                            <button class="ttest-chart-tab" type="button" role="tab" aria-selected="false" data-ttest-chart-tab="bar">Bar Graph</button>
+                        </div>
+
+                        <div class="ttest-chart-stage">
+                            <div class="ttest-chart-view active" data-ttest-chart-view="histogram" data-backend-chart="one-sample-histogram">
+                                <div class="axis-chart histogram-chart">
+                                    <div class="y-labels" aria-hidden="true">
+                                        <span>4,000</span><span>3,000</span><span>2,000</span><span>1,000</span><span>0</span>
+                                    </div>
+                                    <div class="plot-area">
+                                        <div class="grid-line"></div>
+                                        <div class="grid-line"></div>
+                                        <div class="grid-line"></div>
+                                        <div class="bar-group">
+                                            <span class="bar blue-bar" style="--bar-height: 100%;"></span>
+                                            <span class="bar purple-bar" style="--bar-height: 64%;"></span>
+                                            <strong>Jan</strong>
+                                        </div>
+                                        <div class="bar-group">
+                                            <span class="bar blue-bar" style="--bar-height: 82%;"></span>
+                                            <span class="bar purple-bar" style="--bar-height: 45%;"></span>
+                                            <strong>Feb</strong>
+                                        </div>
+                                        <div class="bar-group">
+                                            <span class="bar blue-bar" style="--bar-height: 56%;"></span>
+                                            <span class="bar purple-bar" style="--bar-height: 30%;"></span>
+                                            <strong>Mar</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-baseline" aria-hidden="true"></div>
+                            </div>
+
+                            <div class="ttest-chart-view" data-ttest-chart-view="pie" data-backend-chart="one-sample-pie">
+                                <div class="pie-placeholder"></div>
+                            </div>
+
+                            <div class="ttest-chart-view" data-ttest-chart-view="line" data-backend-chart="one-sample-line">
+                                <div class="line-placeholder">
+                                    <svg viewBox="0 0 640 300" role="img" aria-label="Line graph placeholder">
+                                        <polyline points="30,235 120,190 205,205 300,130 395,150 500,78 610,62"></polyline>
+                                        <g>
+                                            <circle cx="30" cy="235" r="8"></circle>
+                                            <circle cx="120" cy="190" r="8"></circle>
+                                            <circle cx="205" cy="205" r="8"></circle>
+                                            <circle cx="300" cy="130" r="8"></circle>
+                                            <circle cx="395" cy="150" r="8"></circle>
+                                            <circle cx="500" cy="78" r="8"></circle>
+                                            <circle cx="610" cy="62" r="8"></circle>
+                                        </g>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="ttest-chart-view" data-ttest-chart-view="bar" data-backend-chart="one-sample-bar">
+                                <div class="simple-bar-placeholder">
+                                    <span style="--height: 28%"></span>
+                                    <span style="--height: 42%"></span>
+                                    <span style="--height: 78%"></span>
+                                    <span style="--height: 92%"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+                        <button class="btn export-btn" type="button">Export</button>
+                    </div>
+
+                </section>
+            </form>
+        </section>
+
+        <div class="modal-backdrop" id="export-modal" hidden>
+            <section class="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+                <button class="modal-close" type="button" aria-label="Close export modal">x</button>
+                <h2 id="export-title"><span aria-hidden="true">↓</span> Export as</h2>
+
+                <div class="export-options" aria-label="Export file type">
+                    <button type="button" data-export-format="pdf">.pdf</button>
+                    <button type="button" data-export-format="png">.png</button>
+                    <button type="button" data-export-format="xlsx">.xlsx</button>
+                </div>
+
+                <p class="export-note">
+                    <strong>Note:</strong><br>
+                    Clicking the "Export" button triggers this pop up.
+                </p>
+            </section>
+        </div>
+
+        <div class="modal-backdrop" id="frequency-modal" hidden>
+            <section class="frequency-modal" role="dialog" aria-modal="true" aria-labelledby="frequency-title">
+                <button class="modal-close frequency-close" type="button" aria-label="Close frequency table modal">x</button>
+                <h2 id="frequency-title">Frequency Table</h2>
+
+                <div class="frequency-table-preview" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+
+                <p class="frequency-note">
+                    <strong>Note:</strong><br>
+                    Clicking the "Frequency" button triggers this pop up.
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const form = document.querySelector('#stats-form');
+        const manualRadio = document.querySelector('#manual-entry');
+        const csvRadio = document.querySelector('#csv-entry');
+        const uploadTrigger = document.querySelector('#upload-trigger');
+        const fileInput = document.querySelector('#csv-file');
+        const attachmentStatus = document.querySelector('#attachment-status');
+        const chartTabs = document.querySelectorAll('[data-chart-tab]');
+        const chartViews = document.querySelectorAll('[data-chart-view]');
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('#site-sidebar');
+        const inferentialToggle = document.querySelector('.inferential-toggle');
+        const inferentialMenu = document.querySelector('#inferential-menu');
+        const tTestToggle = document.querySelector('.test-heading');
+        const tTestMenu = document.querySelector('#t-test-menu');
+        const descriptiveNav = document.querySelector('.analysis-nav .nav-item[href]');
+        const exportBtns = document.querySelectorAll('.export-btn');
+        const exportModal = document.querySelector('#export-modal');
+        const modalClose = document.querySelector('.modal-close');
+        const exportOptions = document.querySelectorAll('[data-export-format]');
+        const frequencyBtn = document.querySelector('.frequency-btn');
+        const frequencyModal = document.querySelector('#frequency-modal');
+        const frequencyClose = document.querySelector('.frequency-close');
+        const pageViews = document.querySelectorAll('[data-page-view]');
+        const pearsonNavButton = document.querySelector('[data-page-target="pearson-correlation"]');
+        const anovaNavButton = document.querySelector('[data-page-target="anova"]');
+        const oneSampleNavButton = document.querySelector('[data-page-target="one-sample"]');
+        const twoSampleNavButton = document.querySelector('[data-page-target="two-sample"]');
+        const submenuButtons = document.querySelectorAll('.submenu-button, .t-test-menu button');
+        const pearsonForm = document.querySelector('#pearson-form');
+        const pearsonManualRadio = document.querySelector('#pearson-manual-entry');
+        const pearsonCsvRadio = document.querySelector('#pearson-csv-entry');
+        const pearsonManualData = document.querySelector('#pearson-manual-data');
+        const pearsonUploadTrigger = document.querySelector('#pearson-upload-trigger');
+        const pearsonFileInput = document.querySelector('#pearson-csv-file');
+        const pearsonAttachmentStatus = document.querySelector('#pearson-attachment-status');
+        const pearsonPairCount = document.querySelector('#pearson-pair-count');
+        const pearsonValuesBody = document.querySelector('#pearson-values-body');
+        const pearsonSummationBody = document.querySelector('#pearson-summation-body');
+        const pearsonResults = document.querySelector('#pearson-results');
+        const downloadSummationTable = document.querySelector('#download-summation-table');
+        const reportXValues = document.querySelector('#report-x-values');
+        const reportYValues = document.querySelector('#report-y-values');
+        const reportNValue = document.querySelector('#report-n-value');
+        const anovaForm = document.querySelector('#anova-form');
+        const anovaManualRadio = document.querySelector('#anova-manual-entry');
+        const anovaCsvRadio = document.querySelector('#anova-csv-entry');
+        const anovaManualData = document.querySelector('#anova-manual-data');
+        const anovaUploadTrigger = document.querySelector('#anova-upload-trigger');
+        const anovaFileInput = document.querySelector('#anova-csv-file');
+        const anovaAttachmentStatus = document.querySelector('#anova-attachment-status');
+        const anovaGroupCount = document.querySelector('#anova-group-count');
+        const anovaSampleCount = document.querySelector('#anova-sample-count');
+        const anovaDataHead = document.querySelector('#anova-data-head');
+        const anovaDataBody = document.querySelector('#anova-data-body');
+        const anovaMeanHead = document.querySelector('#anova-mean-head');
+        const anovaMeanRow = document.querySelector('#anova-mean-row');
+        const anovaSolution = document.querySelector('#anova-solution');
+        const downloadAnovaTable = document.querySelector('#download-anova-table');
+        const downloadTukeyResults = document.querySelector('#download-tukey-results');
+        const tukeyResultsBody = document.querySelector('#tukey-results-body');
+        const oneSampleForm = document.querySelector('#one-sample-form');
+        const ttestOneSampleRadio = document.querySelector('#ttest-one-sample-radio');
+        const ttestTwoSampleRadio = document.querySelector('#ttest-two-sample-radio');
+        const ttestUploadCsvRadio = document.querySelector('#ttest-upload-csv-radio');
+        const ttestFileInput = document.querySelector('#ttest-csv-file');
+        const ttestUploadTrigger = document.querySelector('#ttest-upload-trigger');
+        const ttestAttachmentStatus = document.querySelector('#ttest-attachment-status');
+        const oneSampleResults = document.querySelector('#one-sample-results');
+        const downloadTtestTable = document.querySelector('#download-ttest-table');
+        const ttestChartTabs = document.querySelectorAll('[data-ttest-chart-tab]');
+        const ttestChartViews = document.querySelectorAll('[data-ttest-chart-view]');
+        const ttestModePanels = document.querySelectorAll('[data-ttest-mode-panel]');
+        const ttestResultPanels = document.querySelectorAll('[data-ttest-result-panel]');
+
+        // Mobile-responsive sidebar toggle
+        const isMobile = () => window.innerWidth <= 768;
+
+        menuToggle.addEventListener('click', () => {
+            if (isMobile()) {
+                // On mobile, toggle sidebar visibility (overlay mode)
+                const isHidden = document.body.classList.toggle('sidebar-collapsed');
+                menuToggle.setAttribute('aria-expanded', String(!isHidden));
+                sidebar.setAttribute('aria-hidden', String(isHidden));
+            } else {
+                // On desktop, collapse/expand sidebar
+                const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+                menuToggle.setAttribute('aria-expanded', String(!isCollapsed));
+                sidebar.setAttribute('aria-hidden', String(isCollapsed));
+            }
+        });
+
+        // Close sidebar on mobile when clicking outside
+        document.addEventListener('click', (e) => {
+            if (isMobile() && !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                const isHidden = !document.body.classList.contains('sidebar-collapsed');
+                if (!isHidden) {
+                    document.body.classList.add('sidebar-collapsed');
+                    menuToggle.setAttribute('aria-expanded', 'true');
+                    sidebar.setAttribute('aria-hidden', 'true');
+                }
+            }
+        });
+
+        // Handle window resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (!isMobile()) {
+                    // Reset sidebar state on desktop
+                    document.body.classList.remove('sidebar-collapsed');
+                    menuToggle.setAttribute('aria-expanded', 'true');
+                    sidebar.setAttribute('aria-hidden', 'false');
+                }
+            }, 250);
+        });
+
+        inferentialToggle.addEventListener('click', () => {
+            const isOpen = inferentialToggle.getAttribute('aria-expanded') === 'true';
+            inferentialToggle.setAttribute('aria-expanded', String(!isOpen));
+            inferentialToggle.classList.toggle('active', !isOpen);
+            inferentialMenu.hidden = isOpen;
+            descriptiveNav.classList.toggle('active', isOpen);
+            if (isOpen) {
+                tTestToggle.setAttribute('aria-expanded', 'false');
+                tTestMenu.hidden = true;
+            }
+        });
+
+        tTestToggle.addEventListener('click', () => {
+            const isOpen = tTestToggle.getAttribute('aria-expanded') === 'true';
+            tTestToggle.setAttribute('aria-expanded', String(!isOpen));
+            tTestMenu.hidden = isOpen;
+        });
+
+        descriptiveNav.addEventListener('click', () => {
+            inferentialToggle.setAttribute('aria-expanded', 'false');
+            inferentialToggle.classList.remove('active');
+            inferentialMenu.hidden = true;
+            tTestToggle.setAttribute('aria-expanded', 'false');
+            tTestMenu.hidden = true;
+            descriptiveNav.classList.add('active');
+        });
+
+        const showPageView = (target) => {
+            pageViews.forEach((view) => {
+                const isActive = view.dataset.pageView === target;
+                view.hidden = !isActive;
+                view.classList.toggle('active-workspace', isActive);
+            });
+            descriptiveNav.classList.toggle('active', target === 'descriptive');
+            inferentialToggle.classList.toggle('active', target !== 'descriptive');
+            document.title = target === 'pearson-correlation'
+                ? 'Sigmatics | Pearson Correlation'
+                : target === 'anova'
+                    ? 'Sigmatics | ANOVA'
+                    : target === 'one-sample'
+                        ? 'Sigmatics | One Sample T-Test'
+                        : 'Sigmatics | Descriptive Statistics';
+        };
+
+        pearsonNavButton.addEventListener('click', () => {
+            showPageView('pearson-correlation');
+            submenuButtons.forEach((button) => button.classList.toggle('active', button === pearsonNavButton));
+        });
+
+        anovaNavButton.addEventListener('click', () => {
+            renderAnovaTables();
+            showPageView('anova');
+            submenuButtons.forEach((button) => button.classList.toggle('active', button === anovaNavButton));
+        });
+
+        oneSampleNavButton.addEventListener('click', () => {
+            ttestOneSampleRadio.checked = true;
+            updateTtestMode();
+            showPageView('one-sample');
+            submenuButtons.forEach((button) => button.classList.toggle('active', button === oneSampleNavButton));
+        });
+
+        twoSampleNavButton.addEventListener('click', () => {
+            ttestTwoSampleRadio.checked = true;
+            updateTtestMode();
+            showPageView('one-sample');
+            submenuButtons.forEach((button) => button.classList.toggle('active', button === twoSampleNavButton));
+        });
+
+        submenuButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                submenuButtons.forEach((item) => item.classList.toggle('active', item === button));
+            });
+        });
+
+        // --- UNIVERSAL CSV SMART READER ---
+        const handleCsvUpload = (input, callback) => {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => callback(e.target.result);
+            reader.readAsText(file);
+        };
+
+        uploadTrigger.addEventListener('click', () => {
+            csvRadio.checked = true;
+            fileInput.value = ''; // CLEARS CACHE
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            attachmentStatus.textContent = file ? file.name : 'No file attached';
+            attachmentStatus.classList.toggle('has-file', Boolean(file));
+            
+            handleCsvUpload(fileInput, (text) => {
+                document.querySelector('#manual-data').value = text.replace(/\n/g, ', ');
+                manualRadio.checked = true;
+            });
+        });
+
+        const updatePearsonInputMethod = () => {
+            const isManual = pearsonManualRadio.checked;
+            pearsonManualData.disabled = !isManual;
+            pearsonManualData.classList.toggle('is-disabled', !isManual);
+        };
+
+        const getPearsonRows = () => Array.from(pearsonValuesBody.querySelectorAll('tr')).map((row) => {
+            const inputs = row.querySelectorAll('input');
+            return {
+                x: inputs[0]?.value || '0',
+                y: inputs[1]?.value || '0'
+            };
+        });
+
+        const syncPearsonReportPlaceholders = () => {
+            const rows = getPearsonRows();
+            reportXValues.textContent = `[${rows.map((row) => row.x || '0').join(', ')}]`;
+            reportYValues.textContent = `[${rows.map((row) => row.y || '0').join(', ')}]`;
+            reportNValue.textContent = String(rows.length);
+        };
+
+        const renderPearsonRows = () => {
+            let val = pearsonPairCount.value;
+            let count = val === '' ? 1 : Math.max(1, Math.min(100, Number(val)));
+            
+            // Allow the box to be empty while typing, only force a number if it's too high/low
+            if (val !== '' && (Number(val) < 1 || Number(val) > 100)) {
+                pearsonPairCount.value = count;
+            }
+
+            const existingRows = getPearsonRows();
+            pearsonValuesBody.innerHTML = '';
+            pearsonSummationBody.innerHTML = '';
+
+            for (let index = 0; index < count; index += 1) {
+                const values = existingRows[index] || { x: '', y: '' };
+                const valueRow = document.createElement('tr');
+                valueRow.innerHTML = `
+                    <td><input type="number" step="any" name="xValue[]" value="${values.x === '0' ? '' : values.x}" aria-label="X value ${index + 1}" data-backend-input="x-value"></td>
+                    <td><input type="number" step="any" name="yValue[]" value="${values.y === '0' ? '' : values.y}" aria-label="Y value ${index + 1}" data-backend-input="y-value"></td>
+                `;
+                pearsonValuesBody.appendChild(valueRow);
+
+                const summationRow = document.createElement('tr');
+                summationRow.innerHTML = `
+                    <th scope="row">${index}</th>
+                    <td data-backend-output="row-x">0</td>
+                    <td data-backend-output="row-y">0</td>
+                    <td data-backend-output="row-x2">0</td>
+                    <td data-backend-output="row-y2">0</td>
+                    <td data-backend-output="row-xy">0</td>
+                `;
+                pearsonSummationBody.appendChild(summationRow);
+            }
+
+            syncPearsonReportPlaceholders();
+        };
+
+        pearsonManualRadio.addEventListener('change', updatePearsonInputMethod);
+        pearsonCsvRadio.addEventListener('change', updatePearsonInputMethod);
+
+        pearsonUploadTrigger.addEventListener('click', () => {
+            pearsonCsvRadio.checked = true;
+            updatePearsonInputMethod();
+            pearsonFileInput.value = ''; // <-- THIS CLEARS THE CACHE
+            pearsonFileInput.click();
+        });
+
+        // --- PEARSON SMART CSV & MANUAL ENTRY SYNC ---
+        pearsonFileInput.addEventListener('change', () => {
+            const file = pearsonFileInput.files[0];
+            if (!file) {
+                pearsonAttachmentStatus.textContent = 'No file attached';
+                pearsonAttachmentStatus.classList.remove('has-file');
+                return;
+            }
+            pearsonAttachmentStatus.textContent = file.name;
+            pearsonAttachmentStatus.classList.add('has-file');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                pearsonManualData.value = e.target.result;
+                pearsonManualRadio.checked = true;
+                updatePearsonInputMethod();
+                pearsonManualData.dispatchEvent(new Event('input')); 
+            };
+            reader.readAsText(file);
+        });
+
+        // Makes the table instantly draw itself when you type or upload!
+        pearsonManualData.addEventListener('input', () => {
+            const text = pearsonManualData.value;
+            if (!text.trim()) return;
+            const rows = text.trim().split('\n').map(r => r.split(/[,]+/).map(v => v.trim()));
+            pearsonPairCount.value = rows.length;
+            renderPearsonRows(); 
+            const trs = pearsonValuesBody.querySelectorAll('tr');
+            rows.forEach((r, i) => {
+                if (trs[i]) {
+                    const inputs = trs[i].querySelectorAll('input');
+                    if (inputs[0] && r[0] !== undefined) inputs[0].value = r[0];
+                    if (inputs[1] && r[1] !== undefined) inputs[1].value = r[1];
+                }
+            });
+            syncPearsonReportPlaceholders();
+        });
+
+        const syncPearsonTableToManual = () => {
+            const rows = Array.from(pearsonValuesBody.querySelectorAll('tr')).map((row) => {
+                const inputs = row.querySelectorAll('input');
+                return `${inputs[0]?.value || ''}, ${inputs[1]?.value || ''}`;
+            });
+            pearsonManualData.value = rows.join('\n');
+        };
+
+        pearsonPairCount.addEventListener('input', () => {
+            renderPearsonRows();
+            syncPearsonTableToManual();
+        });
+        
+        pearsonValuesBody.addEventListener('input', () => {
+            syncPearsonReportPlaceholders();
+            syncPearsonTableToManual();
+        });
+
+        const updateAnovaInputMethod = () => {
+            const isManual = anovaManualRadio.checked;
+            anovaManualData.disabled = !isManual;
+            anovaManualData.classList.toggle('is-disabled', !isManual);
+        };
+
+        const getGroupName = (index) => `Group ${String.fromCharCode(65 + index)}`;
+
+        const getAnovaValues = () => Array.from(anovaDataBody.querySelectorAll('tr')).map((row) =>
+            Array.from(row.querySelectorAll('input')).map((input) => input.value || '')
+        );
+
+        const getAnovaGroups = () => {
+            const rows = getAnovaValues();
+            const groupCount = Number(anovaGroupCount.value) || 0;
+            return Array.from({ length: groupCount }, (_, groupIndex) => ({
+                name: getGroupName(groupIndex),
+                values: rows.map((row) => row[groupIndex] || '0')
+            }));
+        };
+
+        const renderAnovaTables = () => {
+            let gVal = anovaGroupCount.value;
+            let sVal = anovaSampleCount.value;
+
+            const groupCount = gVal === '' ? 2 : Math.max(2, Math.min(12, Number(gVal)));
+            const sampleCount = sVal === '' ? 1 : Math.max(1, Math.min(100, Number(sVal)));
+
+            if (gVal !== '' && (Number(gVal) < 2 || Number(gVal) > 12)) anovaGroupCount.value = groupCount;
+            if (sVal !== '' && (Number(sVal) < 1 || Number(sVal) > 100)) anovaSampleCount.value = sampleCount;
+
+            const existingValues = getAnovaValues();
+
+            const groupHeaders = Array.from({ length: groupCount }, (_, index) => `<th scope="col">${getGroupName(index)}</th>`).join('');
+            anovaDataHead.innerHTML = `<tr><th scope="col"></th>${groupHeaders}</tr>`;
+            anovaMeanHead.innerHTML = `<tr><th scope="col"></th>${groupHeaders}</tr>`;
+            anovaMeanRow.innerHTML = `<th scope="row">MEAN</th>${Array.from({ length: groupCount }, (_, index) => `<td data-backend-output="anova-mean-${index + 1}">0.0000</td>`).join('')}`;
+
+            anovaDataBody.innerHTML = '';
+            for (let rowIndex = 0; rowIndex < sampleCount; rowIndex += 1) {
+                const row = document.createElement('tr');
+                const cells = Array.from({ length: groupCount }, (_, groupIndex) => {
+                    const value = existingValues[rowIndex]?.[groupIndex] || '';
+                    return `<td><input type="number" step="any" name="anovaGroupValues[${groupIndex}][]" value="${value}" placeholder="0" aria-label="${getGroupName(groupIndex)} sample ${rowIndex + 1}" data-backend-input="anova-group-value"></td>`;
+                }).join('');
+                row.innerHTML = `<th scope="row">${rowIndex + 1}</th>${cells}`;
+                anovaDataBody.appendChild(row);
+            }
+
+            tukeyResultsBody.innerHTML = '';
+            for (let first = 0; first < groupCount; first += 1) {
+                for (let second = first + 1; second < groupCount; second += 1) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <th scope="row">${getGroupName(first)} vs ${getGroupName(second)}</th>
+                        <td data-backend-output="tukey-difference">0.0000</td>
+                        <td data-backend-output="tukey-result">Pending</td>
+                    `;
+                    tukeyResultsBody.appendChild(row);
+                }
+            }
+        };
+
+        anovaManualRadio.addEventListener('change', updateAnovaInputMethod);
+        anovaCsvRadio.addEventListener('change', updateAnovaInputMethod);
+
+        anovaUploadTrigger.addEventListener('click', () => {
+            anovaCsvRadio.checked = true;
+            updateAnovaInputMethod();
+            anovaFileInput.value = ''; // <-- THIS CLEARS THE CACHE
+            anovaFileInput.click();
+        });
+
+        // --- ANOVA SMART CSV & MANUAL ENTRY SYNC ---
+        anovaFileInput.addEventListener('change', () => {
+            const file = anovaFileInput.files[0];
+            if (!file) {
+                anovaAttachmentStatus.textContent = 'No file attached';
+                anovaAttachmentStatus.classList.remove('has-file');
+                return;
+            }
+            anovaAttachmentStatus.textContent = file.name;
+            anovaAttachmentStatus.classList.add('has-file');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                anovaManualData.value = e.target.result;
+                anovaManualRadio.checked = true;
+                updateAnovaInputMethod();
+                anovaManualData.dispatchEvent(new Event('input')); 
+            };
+            reader.readAsText(file);
+        });
+
+        // Makes the table instantly draw itself when you type or upload!
+        anovaManualData.addEventListener('input', () => {
+            const text = anovaManualData.value;
+            if (!text.trim()) return;
+            const rows = text.trim().split('\n').map(r => r.split(/[,]+/).map(v => v.trim()));
+            anovaGroupCount.value = Math.max(...rows.map(r => r.length));
+            anovaSampleCount.value = rows.length;
+            renderAnovaTables();
+            const trs = anovaDataBody.querySelectorAll('tr');
+            rows.forEach((r, i) => {
+                if (trs[i]) {
+                    const inputs = trs[i].querySelectorAll('input');
+                    r.forEach((val, j) => {
+                        if (inputs[j] && val !== undefined) inputs[j].value = val;
+                    });
+                }
+            });
+        });
+
+        const syncAnovaTableToManual = () => {
+            const rows = getAnovaValues();
+            anovaManualData.value = rows.map(r => r.join(', ')).join('\n');
+        };
+
+        anovaGroupCount.addEventListener('change', () => {
+            renderAnovaTables();
+            syncAnovaTableToManual();
+        });
+
+        anovaSampleCount.addEventListener('change', () => {
+            renderAnovaTables();
+            syncAnovaTableToManual();
+        });
+
+        anovaDataBody.addEventListener('input', syncAnovaTableToManual);
+
+        const updateTtestMode = () => {
+            const isTwoSample = ttestTwoSampleRadio.checked;
+            ttestModePanels.forEach((panel) => {
+                panel.hidden = panel.dataset.ttestModePanel !== (isTwoSample ? 'two-sample' : 'one-sample');
+            });
+            ttestResultPanels.forEach((panel) => {
+                panel.hidden = panel.dataset.ttestResultPanel !== (isTwoSample ? 'two-sample' : 'one-sample');
+            });
+            if (isTwoSample) {
+                oneSampleNavButton.classList.remove('active');
+                twoSampleNavButton.classList.add('active');
+                oneSampleResults.setAttribute('data-pending-view', 'two-sample');
+            } else {
+                twoSampleNavButton.classList.remove('active');
+                oneSampleNavButton.classList.add('active');
+                oneSampleResults.removeAttribute('data-pending-view');
+            }
+        };
+
+        ttestOneSampleRadio.addEventListener('change', updateTtestMode);
+        ttestTwoSampleRadio.addEventListener('change', updateTtestMode);
+
+        ttestUploadTrigger.addEventListener('click', () => {
+            ttestUploadCsvRadio.checked = true;
+            ttestFileInput.value = ''; // <-- THIS CLEARS THE CACHE
+            ttestFileInput.click();
+        });
+
+        ttestUploadCsvRadio.addEventListener('change', () => {
+            if (ttestUploadCsvRadio.checked) {
+                ttestFileInput.value = ''; // <-- THIS CLEARS THE CACHE
+                ttestFileInput.click();
+            }
+        });
+
+        ttestFileInput.addEventListener('change', () => {
+            const file = ttestFileInput.files[0];
+            if (!file) {
+                ttestAttachmentStatus.textContent = 'No file attached';
+                ttestAttachmentStatus.classList.remove('has-file');
+                return;
+            }
+            
+            ttestAttachmentStatus.textContent = file.name;
+            ttestAttachmentStatus.classList.add('has-file');
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                const rows = text.trim().split('\n').map(r => r.split(/[,]+/).map(v => v.trim()));
+                
+                if (document.querySelector('#ttest-two-sample-radio').checked) {
+                    const g1 = [], g2 = [];
+                    rows.forEach(r => {
+                        if (r[0] !== undefined && r[0] !== '') g1.push(r[0]);
+                        if (r[1] !== undefined && r[1] !== '') g2.push(r[1]);
+                    });
+                    document.querySelector('#ttest-group-one-data').value = g1.join(', ');
+                    document.querySelector('#ttest-group-two-data').value = g2.join(', ');
+                } else {
+                    document.querySelector('#ttest-sample-data').value = text.replace(/\n/g, ', ');
+                }
+                
+                // Auto-switch back to the text boxes so you can see the data!
+                if(document.querySelector('#ttest-two-sample-radio').checked) {
+                    document.querySelector('#ttest-two-sample-radio').checked = true;
+                } else {
+                    document.querySelector('#ttest-one-sample-radio').checked = true;
+                }
+                updateTtestMode();
+            };
+            reader.readAsText(file);
+        });
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const payload = {
+                inputMethod: csvRadio.checked ? 'csv' : 'manual',
+                manualData: document.querySelector('#manual-data').value,
+                csvFile: fileInput.files[0] || null
+            };
+            form.dispatchEvent(new CustomEvent('sigmatics:calculate', {
+                bubbles: true,
+                detail: payload
+            }));
+        });
+
+        pearsonForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const payload = {
+                inputMethod: pearsonCsvRadio.checked ? 'csv' : 'manual',
+                manualData: pearsonManualData.value,
+                csvFile: pearsonFileInput.files[0] || null,
+                n: Number(pearsonPairCount.value),
+                alpha: document.querySelector('#pearson-alpha').value,
+                pairs: getPearsonRows()
+            };
+            pearsonForm.dispatchEvent(new CustomEvent('sigmatics:calculate-pearson', {
+                bubbles: true,
+                detail: payload
+            }));
+            syncPearsonReportPlaceholders();
+            pearsonResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        anovaForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const payload = {
+                inputMethod: anovaCsvRadio.checked ? 'csv' : 'manual',
+                manualData: anovaManualData.value,
+                csvFile: anovaFileInput.files[0] || null,
+                k: Number(anovaGroupCount.value),
+                samplesPerGroup: Number(anovaSampleCount.value),
+                alpha: document.querySelector('#anova-alpha').value,
+                rows: getAnovaValues(),
+                groups: getAnovaGroups()
+            };
+            anovaForm.dispatchEvent(new CustomEvent('sigmatics:calculate-anova', {
+                bubbles: true,
+                detail: payload
+            }));
+            anovaSolution.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        oneSampleForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const payload = {
+                testMode: ttestTwoSampleRadio.checked ? 'two-sample' : 'one-sample',
+                inputSource: ttestUploadCsvRadio.checked ? 'csv' : 'manual',
+                csvFile: ttestFileInput.files[0] || null,
+                alpha: document.querySelector('#ttest-alpha').value,
+                hypothesizedMean: document.querySelector('#ttest-hypothesized-mean').value,
+                sampleData: document.querySelector('#ttest-sample-data').value,
+                groupOneData: document.querySelector('#ttest-group-one-data').value,
+                groupTwoData: document.querySelector('#ttest-group-two-data').value
+            };
+            oneSampleForm.dispatchEvent(new CustomEvent(
+                ttestTwoSampleRadio.checked ? 'sigmatics:calculate-two-sample-t-test' : 'sigmatics:calculate-one-sample-t-test', {
+                bubbles: true,
+                detail: payload
+            }));
+            updateTtestMode();
+            oneSampleResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        chartTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const chartName = tab.dataset.chartTab;
+                chartTabs.forEach((item) => {
+                    const isActive = item === tab;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', String(isActive));
+                });
+                chartViews.forEach((view) => {
+                    view.classList.toggle('active', view.dataset.chartView === chartName);
+                });
+            });
+        });
+
+        const getReportRows = () => {
+            const activeView = document.querySelector('.active-workspace').dataset.pageView;
+            
+            if (activeView === 'descriptive') {
+                return [
+                    ['REPORT TYPE', 'Descriptive Statistics'],
+                    ['--- DATA SUMMARY ---', ''],
+                    ['Count (n)', document.querySelector('#summary-n').textContent],
+                    ['Mean', document.querySelector('#summary-mean').textContent],
+                    ['Median', document.querySelector('#summary-median').textContent],
+                    ['Mode', document.querySelector('#summary-mode').textContent],
+                    ['Range', document.querySelector('#summary-range').textContent],
+                    ['Variance', document.querySelector('#summary-variance').textContent],
+                    ['Standard Deviation', document.querySelector('#summary-std').textContent],
+                    ['--- QUARTILES ---', ''],
+                    ['Q1', document.querySelector('#summary-q1').textContent],
+                    ['Q2', document.querySelector('#summary-q2').textContent],
+                    ['Q3', document.querySelector('#summary-q3').textContent],
+                    ['Percentile', document.querySelector('#summary-percentile').textContent]
+                ];
+            } else if (activeView === 'pearson-correlation') {
+                return [
+                    ['REPORT TYPE', 'Pearson Product-Moment Correlation'],
+                    ['--- GIVEN DATA ---', ''],
+                    ['Data Pairs (n)', document.querySelector('#report-n-value').textContent],
+                    ['--- SUMMATIONS ---', ''],
+                    ['Sum of X (Σx)', document.querySelector('[data-backend-output="sum-x"]').textContent],
+                    ['Sum of Y (Σy)', document.querySelector('[data-backend-output="sum-y"]').textContent],
+                    ['Sum of XY (Σxy)', document.querySelector('[data-backend-output="sum-xy"]').textContent],
+                    ['Sum of X² (Σx²)', document.querySelector('[data-backend-output="sum-x2"]').textContent],
+                    ['Sum of Y² (Σy²)', document.querySelector('[data-backend-output="sum-y2"]').textContent],
+                    ['--- RESULTS & DECISION ---', ''],
+                    ['Pearson r', document.querySelector('[data-backend-output="pearson-r-summary"]').textContent],
+                    ['Computed t', document.querySelector('[data-backend-output="pearson-t"]').textContent],
+                    ['Interpretation', document.querySelector('[data-backend-output="pearson-interpretation"]').textContent],
+                    ['Decision Rule', document.querySelector('[data-backend-output="pearson-decision-rule"]').textContent]
+                ];
+            } else if (activeView === 'anova') {
+                return [
+                    ['REPORT TYPE', 'Analysis of Variance (ANOVA)'],
+                    ['Grand Mean', document.querySelector('[data-backend-output="anova-grand-mean"]').textContent],
+                    ['--- BETWEEN GROUPS ---', ''],
+                    ['Sum of Squares (SSB)', document.querySelector('[data-backend-output="anova-final-ss-between"]').textContent],
+                    ['Degrees of Freedom (dfB)', document.querySelector('[data-backend-output="anova-final-df-between"]').textContent],
+                    ['Mean Square (MSB)', document.querySelector('[data-backend-output="anova-final-ms-between"]').textContent],
+                    ['--- WITHIN GROUPS ---', ''],
+                    ['Sum of Squares (SSW)', document.querySelector('[data-backend-output="anova-final-ss-within"]').textContent],
+                    ['Degrees of Freedom (dfW)', document.querySelector('[data-backend-output="anova-final-df-within"]').textContent],
+                    ['Mean Square (MSW)', document.querySelector('[data-backend-output="anova-final-ms-within"]').textContent],
+                    ['--- TOTALS ---', ''],
+                    ['Sum of Squares (SST)', document.querySelector('[data-backend-output="anova-final-ss-total"]').textContent],
+                    ['Degrees of Freedom (dfT)', document.querySelector('[data-backend-output="anova-final-df-total"]').textContent],
+                    ['--- FINAL RESULTS & DECISION ---', ''],
+                    ['Computed F', document.querySelector('[data-backend-output="anova-final-computed-f"]').textContent],
+                    ['Critical F', document.querySelector('[data-backend-output="anova-final-critical-f"]').textContent],
+                    ['Tukey HSD Margin', document.querySelector('[data-backend-output="tukey-hsd-value"]').textContent]
+                ];
+            } else if (activeView === 'one-sample') {
+                const isTwoSample = document.querySelector('#ttest-two-sample-radio').checked;
+                if (isTwoSample) {
+                    return [
+                        ['REPORT TYPE', 'Two Sample T-Test'],
+                        ['--- GROUP 1 SUMMARY ---', ''],
+                        ['Count (n1)', document.querySelector('[data-backend-output="two-sample-group-one-count"]').textContent],
+                        ['Mean 1', document.querySelector('[data-backend-output="two-sample-group-one-mean"]').textContent],
+                        ['Variance 1', document.querySelector('[data-backend-output="two-sample-group-one-variance"]').textContent],
+                        ['--- GROUP 2 SUMMARY ---', ''],
+                        ['Count (n2)', document.querySelector('[data-backend-output="two-sample-group-two-count"]').textContent],
+                        ['Mean 2', document.querySelector('[data-backend-output="two-sample-group-two-mean"]').textContent],
+                        ['Variance 2', document.querySelector('[data-backend-output="two-sample-group-two-variance"]').textContent],
+                        ['--- T-TEST RESULTS ---', ''],
+                        ['Degrees of Freedom (df)', document.querySelector('[data-backend-output="two-sample-df"]').textContent],
+                        ['Computed t', document.querySelector('[data-backend-output="two-sample-computed-t"]').textContent],
+                        ['Critical t', document.querySelector('[data-backend-output="two-sample-critical-value"]').textContent],
+                        ['Decision', document.querySelector('[data-backend-output="t-test-decision-sentence"]').textContent],
+                        ['Conclusion', document.querySelector('[data-backend-output="t-test-conclusion-sentence"]').textContent]
+                    ];
+                } else {
+                    return [
+                        ['REPORT TYPE', 'One Sample T-Test'],
+                        ['--- SAMPLE SUMMARY ---', ''],
+                        ['Count (n)', document.querySelector('[data-backend-output="one-sample-count"]').textContent],
+                        ['Mean', document.querySelector('[data-backend-output="one-sample-mean"]').textContent],
+                        ['Standard Deviation', document.querySelector('[data-backend-output="one-sample-std"]').textContent],
+                        ['--- T-TEST RESULTS ---', ''],
+                        ['Target Mean (μ)', document.querySelector('[data-backend-output="one-sample-target-mean-result"]').textContent],
+                        ['Degrees of Freedom (df)', document.querySelector('[data-backend-output="one-sample-df"]').textContent],
+                        ['Computed t', document.querySelector('[data-backend-output="one-sample-computed-t"]').textContent],
+                        ['Critical t', document.querySelector('[data-backend-output="one-sample-critical-value"]').textContent],
+                        ['Decision', document.querySelector('[data-backend-output="t-test-decision-sentence"]').textContent],
+                        ['Conclusion', document.querySelector('[data-backend-output="t-test-conclusion-sentence"]').textContent]
+                    ];
+                }
+            }
+            return [['Error', 'No Data Available']];
+        };
+
+        const downloadBlob = (blob, filename) => {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(link.href);
+        };
+
+        const downloadPearsonSummationCsv = () => {
+            const rows = [['Index', 'X', 'Y', 'X^2', 'Y^2', 'XY']];
+            document.querySelectorAll('.summation-table tbody tr').forEach((row) => {
+                rows.push(Array.from(row.children).map((cell) => cell.textContent.trim()));
+            });
+            const totalRow = Array.from(document.querySelectorAll('.summation-table tfoot tr > *')).map((cell) => cell.textContent.trim());
+            rows.push(totalRow);
+            const csv = rows.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'pearson-summation-table.csv');
+        };
+
+        const isHiddenElement = (element) => Boolean(element.closest('[hidden]'));
+
+        const tableToRows = (selector) => Array.from(document.querySelectorAll(`${selector} tr`))
+            .filter((row) => !isHiddenElement(row))
+            .map((row) => Array.from(row.children).map((cell) => cell.textContent.trim()));
+
+        const downloadRowsAsCsv = (rows, filename) => {
+            const csv = rows.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), filename);
+        };
+
+        const downloadAnovaTableCsv = () => {
+            downloadRowsAsCsv(tableToRows('.final-anova-table'), 'anova-table.csv');
+        };
+
+        const downloadTtestTableCsv = () => {
+            const filename = ttestTwoSampleRadio.checked ? 'two-sample-t-test-table.csv' : 'one-sample-t-test-table.csv';
+            downloadRowsAsCsv(tableToRows('.ttest-result-table'), filename);
+        };
+
+        const downloadTukeyResultsExcel = () => {
+            const tableHtml = [
+                '\x3chtml>',
+                '\x3chead>\x3cmeta charset="UTF-8">\x3c/head>',
+                `\x3cbody>${document.querySelector('.tukey-table').outerHTML}\x3c/body>`,
+                '\x3c/html>'
+            ].join('');
+            downloadBlob(new Blob([tableHtml], { type: 'application/vnd.ms-excel;charset=utf-8' }), 'tukey-results.xls');
+        };
+
+        const openExportModal = () => {
+            exportModal.hidden = false;
+            modalClose.focus();
+        };
+
+        const closeExportModal = () => {
+            exportModal.hidden = true;
+            
+        };
+
+        const openFrequencyModal = () => {
+            frequencyModal.hidden = false;
+            frequencyClose.focus();
+        };
+
+        const closeFrequencyModal = () => {
+            frequencyModal.hidden = true;
+            frequencyBtn.focus();
+        };
+
+        const exportPdf = () => {
+            // Helper function to wrap long sentences to the next line
+        const wrapText = (text, maxChars) => {
+            const words = text.split(' ');
+            let lines = [];
+            let currentLine = '';
+            for (let word of words) {
+                if ((currentLine + word).length > maxChars) {
+                    lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            }
+            if (currentLine.trim()) lines.push(currentLine.trim());
+            return lines;
+        };
+
+        let processedLines = [];
+        getReportRows().forEach((row) => {
+            let text = row[1] !== '' ? row.join(': ') : row[0];
+            
+            // Sanitize Unicode math symbols that corrupt basic PDF encoders
+            text = text.replace(/Σ/g, 'Sum ').replace(/²/g, '^2').replace(/μ/g, 'Mean').replace(/x̄/g, 'x-bar');
+            
+            // Wrap text at ~75 characters so it doesn't run off the page edge
+            processedLines.push(...wrapText(text, 75));
+        });
+
+        const escapedLines = processedLines.map((line) => line.replace(/[\\()]/g, '\\$&'));
+        
+        const content = [
+            'BT',
+            '/F1 18 Tf',
+            '72 760 Td',
+            '(Sigmatics Data Summary) Tj',
+            '/F1 12 Tf',
+            ...escapedLines.map((line, index) => `${index === 0 ? '0 -34 Td' : '0 -18 Td'} (${line}) Tj`),
+            'ET'
+        ].join('\n');
+            const objects = [
+                '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+                '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+                '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj',
+                '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
+                `5 0 obj << /Length ${content.length} >> stream\n${content}\nendstream endobj`
+            ];
+            let pdf = '%PDF-1.4\n';
+            const offsets = [0];
+            objects.forEach((object) => {
+                offsets.push(pdf.length);
+                pdf += `${object}\n`;
+            });
+            const xrefStart = pdf.length;
+            pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+            offsets.slice(1).forEach((offset) => {
+                pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+            });
+            pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+            downloadBlob(new Blob([pdf], { type: 'application/pdf' }), 'sigmatics-summary.pdf');
+        };
+
+       const exportPng = () => {
+            closeExportModal();
+
+            setTimeout(() => {
+                const targetElement = document.querySelector('.active-workspace, [data-page-view]:not([hidden]), .workspace:not([hidden])');
+
+                if (!targetElement) {
+                    alert("Analysis panel not found!");
+                    return;
+                }
+
+                // --- THIS IS THE FIX ---
+                // Hide ALL export buttons on the entire website so none appear in the picture
+                const allExportBtns = document.querySelectorAll('.export-btn');
+                allExportBtns.forEach(btn => btn.style.opacity = '0');
+
+                // --- THE LONG PAGE FIX ---
+                // Save the current styles so we can put them back later
+                const originalHeight = targetElement.style.height;
+                const originalOverflow = targetElement.style.overflow;
+                
+                
+                // Force the container to stretch to its absolute maximum scroll height
+                targetElement.style.height = targetElement.scrollHeight + 'px';
+                targetElement.style.overflow = 'visible';
+
+                // --- THE TEXTAREA FIX ---
+                // Expand all textareas so numbers don't get cut off in the picture
+                const textareas = targetElement.querySelectorAll('textarea');
+                const taStyles = [];
+                textareas.forEach(ta => {
+                    taStyles.push({ el: ta, height: ta.style.height, overflow: ta.style.overflow });
+                    ta.style.height = ta.scrollHeight + 4 + 'px';
+                    ta.style.overflow = 'hidden';
+                });
+                // --- THE CHART PNG FIX ---
+                // Let the bars temporarily squish so they all fit in the picture!
+                const chartBars = targetElement.querySelectorAll('.simple-bar-placeholder > div');
+                const barStyles = [];
+                chartBars.forEach(bar => {
+                    barStyles.push({ el: bar, minWidth: bar.style.minWidth, flexShrink: bar.style.flexShrink });
+                    bar.style.minWidth = '12px'; 
+                    bar.style.flexShrink = '1';
+                });
+
+                // Take the screenshot with specific windowHeight settings
+                html2canvas(targetElement, {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    useCORS: false, 
+                    scrollY: -window.scrollY, 
+                    windowHeight: targetElement.scrollHeight, 
+                    
+                }).then(canvas => {
+                    // Instantly restore the page back to normal
+                    targetElement.style.height = originalHeight;
+                    targetElement.style.overflow = originalOverflow;
+                    
+                    // --- BRING ALL BUTTONS BACK ---
+                    allExportBtns.forEach(btn => btn.style.opacity = '1');
+
+                    // --- BRING ALL BUTTONS BACK ---
+                    allExportBtns.forEach(btn => btn.style.opacity = '1');
+
+                    // --- RESTORE TEXTAREAS ---
+                    taStyles.forEach(ta => {
+                        ta.el.style.height = ta.height;
+                        ta.el.style.overflow = ta.overflow;
+                    });
+
+                    // --- RESTORE CHARTS ---
+                    barStyles.forEach(bar => {
+                        bar.el.style.minWidth = bar.minWidth;
+                        bar.el.style.flexShrink = bar.flexShrink;
+                    });
+
+                    // Download the massive image
+                    const link = document.createElement('a');
+                    link.href = canvas.toDataURL("image/png");
+                    link.download = 'Sigmatics_Report.png';
+                    link.click();
+                }).catch(err => {
+                    // Restore the page if it crashes
+                    targetElement.style.height = originalHeight;
+                    targetElement.style.overflow = originalOverflow;
+                    
+                    // --- BRING ALL BUTTONS BACK ---
+                    allExportBtns.forEach(btn => btn.style.opacity = '1');
+                    
+                    // --- RESTORE CHARTS ---
+                    barStyles.forEach(bar => {
+                        bar.el.style.minWidth = bar.minWidth;
+                        bar.el.style.flexShrink = bar.flexShrink;
+                    });
+
+                    console.error("REAL ERROR:", err);
+                    alert("Export failed! Try using VS Code 'Live Server'.");
+                });
+            }, 600); 
+        };
+
+        const crcTable = Array.from({ length: 256 }, (_, index) => {
+            let crc = index;
+            for (let bit = 0; bit < 8; bit += 1) {
+                crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+            }
+            return crc >>> 0;
+        });
+
+        const crc32 = (data) => {
+            let crc = 0xffffffff;
+            for (let index = 0; index < data.length; index += 1) {
+                crc = crcTable[(crc ^ data.charCodeAt(index)) & 0xff] ^ (crc >>> 8);
+            }
+            return (crc ^ 0xffffffff) >>> 0;
+        };
+
+        const exportXlsx = () => {
+            const encoder = new TextEncoder();
+            const files = {
+                '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+                '_rels/.rels': '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+                'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Summary" sheetId="1" r:id="rId1"/></sheets></workbook>',
+                'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+                'xl/worksheets/sheet1.xml': `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${getReportRows().map((row, rowIndex) => `<row r="${rowIndex + 1}">${row.map((cell, cellIndex) => `<c r="${String.fromCharCode(65 + cellIndex)}${rowIndex + 1}" t="inlineStr"><is><t>${String(cell).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`
+            };
+            const localParts = [];
+            const centralParts = [];
+            let offset = 0;
+            Object.entries(files).forEach(([name, content]) => {
+                const data = encoder.encode(content);
+                const path = encoder.encode(name);
+                const crc = crc32(content);
+                const local = new Uint8Array(30 + path.length + data.length);
+                const view = new DataView(local.buffer);
+                view.setUint32(0, 0x04034b50, true);
+                view.setUint16(4, 20, true);
+                view.setUint16(8, 0, true);
+                view.setUint32(14, crc, true);
+                view.setUint32(18, data.length, true);
+                view.setUint32(22, data.length, true);
+                view.setUint16(26, path.length, true);
+                local.set(path, 30);
+                local.set(data, 30 + path.length);
+                localParts.push(local);
+
+                const central = new Uint8Array(46 + path.length);
+                const centralView = new DataView(central.buffer);
+                centralView.setUint32(0, 0x02014b50, true);
+                centralView.setUint16(4, 20, true);
+                centralView.setUint16(6, 20, true);
+                centralView.setUint32(16, crc, true);
+                centralView.setUint32(20, data.length, true);
+                centralView.setUint32(24, data.length, true);
+                centralView.setUint16(28, path.length, true);
+                centralView.setUint32(42, offset, true);
+                central.set(path, 46);
+                centralParts.push(central);
+                offset += local.length;
+            });
+            const centralSize = centralParts.reduce((total, part) => total + part.length, 0);
+            const end = new Uint8Array(22);
+            const endView = new DataView(end.buffer);
+            endView.setUint32(0, 0x06054b50, true);
+            endView.setUint16(8, centralParts.length, true);
+            endView.setUint16(10, centralParts.length, true);
+            endView.setUint32(12, centralSize, true);
+            endView.setUint32(16, offset, true);
+            downloadBlob(new Blob([...localParts, ...centralParts, end], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            }), 'sigmatics-summary.xlsx');
+        };
+
+        exportBtns.forEach(btn => {
+            btn.addEventListener('click', (event) => {
+                event.preventDefault();
+                openExportModal();
+            });
+        });
+
+        modalClose.addEventListener('click', closeExportModal);
+
+        frequencyBtn.addEventListener('click', openFrequencyModal);
+        frequencyClose.addEventListener('click', closeFrequencyModal);
+        downloadSummationTable.addEventListener('click', downloadPearsonSummationCsv);
+        downloadAnovaTable.addEventListener('click', downloadAnovaTableCsv);
+        downloadTukeyResults.addEventListener('click', downloadTukeyResultsExcel);
+        downloadTtestTable.addEventListener('click', downloadTtestTableCsv);
+
+        ttestChartTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const chartName = tab.dataset.ttestChartTab;
+                ttestChartTabs.forEach((item) => {
+                    const isActive = item === tab;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', String(isActive));
+                });
+                ttestChartViews.forEach((view) => {
+                    view.classList.toggle('active', view.dataset.ttestChartView === chartName);
+                });
+            });
+        });
+
+        exportModal.addEventListener('click', (event) => {
+            if (event.target === exportModal) {
+                closeExportModal();
+            }
+        });
+
+        frequencyModal.addEventListener('click', (event) => {
+            if (event.target === frequencyModal) {
+                closeFrequencyModal();
+            }
+        });
+
+        exportOptions.forEach((button) => {
+            button.addEventListener('click', () => {
+                const format = button.dataset.exportFormat;
+                if (format === 'pdf') exportPdf();
+                if (format === 'png') exportPng();
+                if (format === 'xlsx') exportXlsx();
+                closeExportModal();
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !exportModal.hidden) {
+                closeExportModal();
+            }
+            if (event.key === 'Escape' && !frequencyModal.hidden) {
+                closeFrequencyModal();
+            }
+        });
+
+        renderPearsonRows();
+        updatePearsonInputMethod();
+        renderAnovaTables();
+        updateAnovaInputMethod();
+        updateTtestMode();
+    </script>
+    <script>
+// --- FASTAPI CONNECTION LOGIC ---
+const API_URL = `http://${window.location.hostname}:8000/api`;
+
+function parseData(str) {
+    return str.split(/[\s,\n]+/)
+              .filter(item => item.trim() !== "") // <-- THIS BLOCKS THE GHOST ZEROS!
+              .map(Number)
+              .filter(n => !isNaN(n));
+}
+
+// --- CLEAR HTML PLACEHOLDERS & FIX UI TWEAKS ON PAGE LOAD ---
+// --- CLEAR HTML PLACEHOLDERS & FIX UI TWEAKS ON PAGE LOAD ---
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Clean ALL Histograms & Axis Labels (Descriptive & T-Test)
+    document.querySelectorAll('.histogram-chart .plot-area').forEach(el => el.innerHTML = '');
+    document.querySelectorAll('.histogram-chart .y-labels').forEach(el => el.innerHTML = '');
+    document.querySelectorAll('.chart-legend').forEach(el => el.innerHTML = ''); 
+    
+    // 2. Clean ALL Pie Charts (Descriptive & T-Test)
+    document.querySelectorAll('.pie-placeholder').forEach(pie => {
+        pie.style.background = '#f4f7fc';
+        pie.style.boxShadow = 'none';
+        pie.innerHTML = '<div style="display:flex; height:100%; align-items:center; justify-content:center; color:#999; font-weight:bold;">No data calculated yet</div>';
+    });
+
+    // 3. Clean ALL Line & Bar Graphs (Descriptive & T-Test)
+    document.querySelectorAll('.line-placeholder svg').forEach(el => el.innerHTML = '');
+    document.querySelectorAll('.simple-bar-placeholder').forEach(el => el.innerHTML = '');
+    
+    // 4. Clean text placeholders
+    const interpretationText = document.querySelector('#chart-interpretation');
+    if (interpretationText) interpretationText.innerHTML = '';
+
+    // --- UI TWEAKS FOR DATA SUMMARY ---
+    const summaryTitle = document.getElementById('summary-title');
+    if (summaryTitle) summaryTitle.style.textShadow = '0 4px 12px rgba(164, 130, 235, 0.4)';
+
+    document.querySelectorAll('dt').forEach(dt => {
+        if (dt.innerText.includes('Std Deviation')) dt.innerText = 'Standard Deviation:';
+    });
+
+    const summaryColumns = document.querySelectorAll('.summary-grid dl');
+    if (summaryColumns.length >= 3) {
+        summaryColumns[0].style.borderRight = '2px solid #e4e8ef';
+        summaryColumns[0].style.paddingRight = '16px';
+        summaryColumns[1].style.borderRight = '2px solid #e4e8ef';
+        summaryColumns[1].style.paddingRight = '16px';
+    }
+
+    document.querySelectorAll('.summary-grid dt').forEach(dt => {
+        dt.style.fontWeight = 'bold'; 
+        dt.style.color = '#050505';   
+    });
+    document.querySelectorAll('.summary-grid dd').forEach(dd => {
+        dd.style.fontWeight = 'normal'; 
+        dd.style.color = '#a482eb';     
+    });
+    document.querySelectorAll('.section-label dt').forEach(dt => {
+        dt.style.color = '#050505';     
+        dt.style.fontWeight = 'bold';
+    });
+});
+
+// 1. Descriptive Statistics Connection (Purple Theme & Colorful Bars)
+document.querySelector('#stats-form').addEventListener('sigmatics:calculate', async (e) => {
+    const dataArray = parseData(e.detail.manualData);
+    if(dataArray.length === 0) return alert("Please enter valid numbers.");
+
+    try {
+        const res = await fetch(`${API_URL}/descriptive`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ data: dataArray, is_sample: true })
+        });
+        
+        const result = await res.json();
+        
+        // --- 1. UPDATE SUMMARY TEXT ---
+        document.getElementById('summary-n').innerText = result.n;
+        document.getElementById('summary-mean').innerText = result.mean.toFixed(2);
+        document.getElementById('summary-median').innerText = result.median;
+        document.getElementById('summary-mode').innerText = result.mode.length > 0 ? result.mode.join(', ') : "None";
+        document.getElementById('summary-range').innerText = result.range.toFixed(2);
+        document.getElementById('summary-variance').innerText = result.variance.toFixed(2);
+        document.getElementById('summary-std').innerText = result.std_dev.toFixed(2);
+        document.getElementById('summary-q1').innerText = result.q1 !== "N/A" ? result.q1 : "--";
+        document.getElementById('summary-q2').innerText = result.q2 !== "N/A" ? result.q2 : "--";
+        document.getElementById('summary-q3').innerText = result.q3 !== "N/A" ? result.q3 : "--";
+
+        const freqMap = {};
+        dataArray.forEach(num => { freqMap[num] = (freqMap[num] || 0) + 1; });
+        const uniqueVals = Object.keys(freqMap).map(Number).sort((a,b) => a - b);
+        const maxFreq = Math.max(...Object.values(freqMap));
+
+        // PURPLE THEME & COLORFUL PALETTE
+        const THEME = { main: '#a482eb', lavender: '#f1e4fb', ink: '#050505', muted: '#666666' };
+        const PALETTE = ['#a482eb', '#ef2c2c', '#218dcc', '#63b04b', '#f0cb34', '#ff8c42'];
+
+        // --- 2. DYNAMIC FREQUENCY TABLE ---
+        const freqContainer = document.querySelector('.frequency-table-preview');
+        freqContainer.style.gridTemplateColumns = "repeat(3, 1fr)"; 
+        let tableHTML = `
+            <span style="display:grid; place-items:center; font-weight:bold; font-size:1.1rem; color:${THEME.main}; border-bottom: 2px solid ${THEME.lavender}; padding-bottom: 8px;">Value</span>
+            <span style="display:grid; place-items:center; font-weight:bold; font-size:1.1rem; color:${THEME.main}; border-bottom: 2px solid ${THEME.lavender}; padding-bottom: 8px;">Frequency</span>
+            <span style="display:grid; place-items:center; font-weight:bold; font-size:1.1rem; color:${THEME.ink}; border-bottom: 2px solid ${THEME.lavender}; padding-bottom: 8px;">Percent</span>
+        `;
+        uniqueVals.forEach(val => {
+            let count = freqMap[val];
+            let percent = ((count / result.n) * 100).toFixed(1);
+            tableHTML += `
+                <span style="display:grid; place-items:center; font-size:1.1rem; font-weight:normal; padding-top: 10px; color:${THEME.ink};">${val}</span>
+                <span style="display:grid; place-items:center; font-size:1.1rem; font-weight:normal; padding-top: 10px; color:${THEME.main};">${count}</span>
+                <span style="display:grid; place-items:center; font-size:1.1rem; font-weight:normal; padding-top: 10px; color:${THEME.muted};">${percent}%</span>
+            `;
+        });
+        freqContainer.innerHTML = tableHTML;
+
+        // --- 3. DYNAMIC HISTOGRAM (Colorful Bars!) ---
+        const plotArea = document.querySelector('.histogram-chart .plot-area');
+        const yLabels = document.querySelector('.histogram-chart .y-labels');
+        yLabels.innerHTML = `<span>${maxFreq}</span><span>${(maxFreq * 0.75).toFixed(1)}</span><span>${(maxFreq * 0.5).toFixed(1)}</span><span>${(maxFreq * 0.25).toFixed(1)}</span><span>0</span>`;
+        
+        plotArea.style.display = 'flex';
+        plotArea.style.alignItems = 'flex-end';
+        plotArea.style.justifyContent = 'center';
+        plotArea.style.gap = '0'; 
+        plotArea.innerHTML = '';
+
+        [0, 25, 50, 75].forEach(top => {
+            plotArea.innerHTML += `<div style="position:absolute; top:${top}%; left:0; width:100%; height:1px; background:#e2e8f0; z-index:0;"></div>`;
+        });
+
+        uniqueVals.forEach((val, i) => {
+            let count = freqMap[val];
+            let heightPercent = Math.max(2, (count / maxFreq) * 100); 
+            let barColor = PALETTE[i % PALETTE.length]; 
+            
+            plotArea.innerHTML += `
+                <div style="height: 100%; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; z-index: 1;">
+                    <div style="height: ${heightPercent}%; width: 100%; background: ${barColor}; border: 1px solid #ffffff; border-bottom: none; display: flex; justify-content: center; padding-top: 4px; transition: 0.3s;">
+                        <span style="color: white; font-weight: bold; font-size: 0.85rem; text-shadow: 0 1px 2px rgba(0,0,0,0.6);">${count}</span>
+                    </div>
+                    <strong style="margin-top: 8px; font-size: 0.95rem; color: ${THEME.ink};">${val}</strong>
+                </div>
+            `;
+        });
+
+        // --- 4. DYNAMIC PIE CHART (Flawless SVG Export Fix) ---
+        const pieContainer = document.querySelector('.chart-view[data-chart-view="pie"]');
+        const piePlaceholder = pieContainer.querySelector('.pie-placeholder');
+        
+        let cumulativeAngle = -Math.PI / 2;
+        let svgPaths = '<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; display:block;">';
+        let legendHTML = '<div class="pie-legend" style="margin-top:30px; display:flex; flex-wrap:wrap; gap:18px; justify-content:center;">';
+
+        uniqueVals.forEach((val, i) => {
+            const count = freqMap[val];
+            const percentage = count / result.n;
+            const angle = percentage * 2 * Math.PI;
+            const color = PALETTE[i % PALETTE.length];
+            
+            if (percentage === 1) {
+                // Failsafe for a 100% pie chart 
+                svgPaths += `<circle cx="150" cy="150" r="120" fill="${color}" stroke="#ffffff" stroke-width="2" />`;
+                svgPaths += `<text x="150" y="156" fill="#ffffff" font-weight="900" font-size="16px" text-anchor="middle" style="text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events:none;">100%</text>`;
+            } else {
+                const x1 = 150 + 120 * Math.cos(cumulativeAngle);
+                const y1 = 150 + 120 * Math.sin(cumulativeAngle);
+                const midAngle = cumulativeAngle + (angle / 2);
+                cumulativeAngle += angle;
+                const x2 = 150 + 120 * Math.cos(cumulativeAngle);
+                const y2 = 150 + 120 * Math.sin(cumulativeAngle);
+                
+                const largeArcFlag = percentage > 0.5 ? 1 : 0;
+                
+                // Properly self-closing path tag
+                svgPaths += `<path d="M 150 150 L ${x1} ${y1} A 120 120 0 ${largeArcFlag} 1 ${x2} ${y2} Z" fill="${color}" stroke="#ffffff" stroke-width="2" />`;
+                
+                if (percentage >= 0.05) {
+                    const labelX = 150 + 70 * Math.cos(midAngle);
+                    const labelY = 150 + 70 * Math.sin(midAngle);
+                    svgPaths += `<text x="${labelX}" y="${labelY + 6}" fill="#ffffff" font-weight="900" font-size="16px" text-anchor="middle" style="text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events:none;">${(percentage * 100).toFixed(0)}%</text>`;
+                }
+            }
+            
+            legendHTML += `
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="width:16px; height:16px; background:${color}; border-radius:4px;"></div>
+                    <span style="font-weight:bold; font-size:1.1rem; color:${THEME.ink};">${val}</span> 
+                </div>
+            `;
+        });
+
+        svgPaths += '</svg>';
+        piePlaceholder.style.background = "none";
+        piePlaceholder.style.width = "280px";
+        piePlaceholder.style.height = "280px";
+        piePlaceholder.style.margin = "0 auto";
+        piePlaceholder.style.position = "relative"; 
+        piePlaceholder.innerHTML = svgPaths; 
+        
+        let existingLegend = pieContainer.querySelector('.pie-legend');
+        if(existingLegend) existingLegend.remove();
+        pieContainer.insertAdjacentHTML('beforeend', legendHTML);
+
+        // --- 5. DYNAMIC LINE GRAPH (Purple Theme) ---
+        const linePlaceholder = document.querySelector('.line-placeholder');
+        linePlaceholder.style.borderLeft = "2px solid #cbd5e1";
+        linePlaceholder.style.borderBottom = "2px solid #cbd5e1";
+
+        const lineSvg = linePlaceholder.querySelector('svg');
+        const svgWidth = 640; const svgHeight = 240; 
+        const padX = 50; const padY = 40;
+        let points = []; let circles = ''; let svgLabels = '';
+        const stepX = (svgWidth - padX * 2) / Math.max(1, uniqueVals.length - 1);
+        
+        uniqueVals.forEach((val, i) => {
+            let count = freqMap[val];
+            let x = padX + (i * stepX);
+            let y = padY + (svgHeight - padY * 2) * (1 - (count / maxFreq));
+            if (uniqueVals.length === 1) x = svgWidth / 2;
+
+            points.push(`${x},${y}`);
+            circles += `<circle cx="${x}" cy="${y}" r="7" style="fill:${THEME.main}; stroke:none;"></circle>`;
+            svgLabels += `<text x="${x}" y="${svgHeight - 5}" text-anchor="middle" fill="${THEME.ink}" font-family="Arial" font-weight="bold" font-size="14px">${val}</text>`;
+        });
+        
+        let dPath = "M " + points[0] + " " + points.slice(1).map(p => "L " + p).join(" ");
+        lineSvg.innerHTML = `
+            <path d="${dPath}" fill="none" stroke="${THEME.main}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <g>${circles}</g>
+            <g>${svgLabels}</g>
+        `;
+
+        // --- 6. DYNAMIC BAR GRAPH (Colorful) ---
+        const simpleBarPlaceholder = document.querySelector('.simple-bar-placeholder');
+        simpleBarPlaceholder.style.borderLeft = "2px solid #cbd5e1";
+        simpleBarPlaceholder.style.borderBottom = "2px solid #cbd5e1";
+        simpleBarPlaceholder.style.display = "flex";
+        simpleBarPlaceholder.style.justifyContent = "flex-start"; // Aligns left
+        simpleBarPlaceholder.style.alignItems = "flex-end";
+        simpleBarPlaceholder.style.height = "260px";
+        simpleBarPlaceholder.style.paddingBottom = "10px";
+        simpleBarPlaceholder.style.overflowX = "auto"; // Triggers horizontal scroll
+        simpleBarPlaceholder.style.gap = "2px"; // Pushes bars apart
+        
+        let simpleBarHTML = '';
+        uniqueVals.forEach((val, i) => {
+            let count = freqMap[val];
+            let heightPercent = Math.max(5, (count / maxFreq) * 100); 
+            const color = PALETTE[i % PALETTE.length]; 
+
+            simpleBarHTML += `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:12px; width: 45px; flex-shrink: 0;">
+                    <div style="height: 200px; width: 100%; display: flex; align-items: flex-end; justify-content: center;">
+                        <span style="height: ${heightPercent}%; background: ${color}; width: 45px; border-radius: 4px 4px 0 0; display: block; border: none !important;"></span>
+                    </div>
+                    <strong style="font-size:1.1rem; color:${THEME.ink}; font-weight: bold;">${val}</strong>
+                </div>
+            `;
+        });
+        simpleBarPlaceholder.innerHTML = simpleBarHTML;
+
+        // --- 7. GRAPH INTERPRETATION ---
+        const interpretationEl = document.getElementById('chart-interpretation');
+        const mostFrequent = result.mode.length > 0 ? result.mode.join(' and ') : "no specific value";
+        interpretationEl.innerHTML = `
+            <strong style="color: ${THEME.main}; font-size: 1.1rem;">Analysis Interpretation:</strong><br><br>
+            The dataset consists of <b style="color:${THEME.main};">${result.n}</b> total observations ranging from a minimum of <b>${Math.min(...dataArray)}</b> to a maximum of <b>${Math.max(...dataArray)}</b>. 
+            The distribution shows that the highest frequency occurs at the value(s) <b style="color:${THEME.main};">${mostFrequent}</b>, which appears <b>${maxFreq}</b> times. 
+            The overall average (mean) score of this dataset is <b style="color:${THEME.main};">${result.mean.toFixed(2)}</b>.
+        `;
+
+    } catch (error) {
+        console.error("Error:", error);
+        alert("Error connecting to backend.");
+    }
+});
+
+// 2. Pearson Correlation Connection
+// 2. Pearson Correlation Connection (Expanded Fraction Math!)
+document.querySelector('#pearson-form').addEventListener('sigmatics:calculate-pearson', async (e) => {
+    let xArray = [];
+    let yArray = [];
+
+    if (e.detail.inputMethod === 'manual' && e.detail.manualData.trim() !== '') {
+        const lines = e.detail.manualData.split('\n');
+        lines.forEach(line => {
+            const parts = line.split(/[\s,]+/).filter(val => val !== '');
+            if (parts.length >= 2) {
+                xArray.push(Number(parts[0]));
+                yArray.push(Number(parts[1]));
+            }
+        });
+    } else {
+        e.detail.pairs.forEach(p => {
+            if(p.x !== "" && p.y !== "") {
+                xArray.push(Number(p.x));
+                yArray.push(Number(p.y));
+            }
+        });
+    }
+
+    if (xArray.length < 3) return alert("Please enter at least 3 valid pairs of X and Y data.");
+
+    try {
+        const res = await fetch(`${API_URL}/pearson`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ x: xArray, y: yArray, alpha: Number(e.detail.alpha) })
+        });
+        
+        if (!res.ok) throw await res.json();
+        const result = await res.json();
+
+        const cleanNum = (num) => Number(Number(num).toFixed(4));
+
+        // --- 1. POPULATE SUMMATION TABLE ROWS ---
+        const tbody = document.getElementById('pearson-summation-body');
+        tbody.innerHTML = '';
+        for(let i = 0; i < xArray.length; i++) {
+            let x = xArray[i], y = yArray[i];
+            tbody.innerHTML += `
+                <tr>
+                    <th scope="row">${i + 1}</th>
+                    <td>${cleanNum(x)}</td>
+                    <td>${cleanNum(y)}</td>
+                    <td>${cleanNum(x * x)}</td>
+                    <td>${cleanNum(y * y)}</td>
+                    <td>${cleanNum(x * y)}</td>
+                </tr>
+            `;
+        }
+
+        // --- 2. POPULATE TOTAL SUMS (Footers) ---
+        document.querySelectorAll('[data-backend-output="sum-x"]').forEach(el => el.innerText = cleanNum(result.sum_x));
+        document.querySelectorAll('[data-backend-output="sum-y"]').forEach(el => el.innerText = cleanNum(result.sum_y));
+        document.querySelectorAll('[data-backend-output="sum-x2"]').forEach(el => el.innerText = cleanNum(result.sum_x2));
+        document.querySelectorAll('[data-backend-output="sum-y2"]').forEach(el => el.innerText = cleanNum(result.sum_y2));
+        document.querySelectorAll('[data-backend-output="sum-xy"]').forEach(el => el.innerText = cleanNum(result.sum_xy));
+
+        document.querySelectorAll('.summation-table tfoot th, .summation-table tfoot td').forEach(el => {
+            el.style.backgroundColor = '#7a3bdf';
+            el.style.color = '#ffffff';
+        });
+
+        // --- 3. FIX THE MISSING SUMMARY REPORT BOX ---
+        const summarySpans = document.querySelector('[data-backend-output="pearson-summations"]').querySelectorAll('span');
+        if(summarySpans.length >= 5) {
+            summarySpans[0].innerText = cleanNum(result.sum_x);
+            summarySpans[1].innerText = cleanNum(result.sum_y);
+            summarySpans[2].innerText = cleanNum(result.sum_xy);
+            summarySpans[3].innerText = cleanNum(result.sum_x2);
+            summarySpans[4].innerText = cleanNum(result.sum_y2);
+        }
+
+        // --- 4. EXPANDED FRACTION MATH (STEP-BY-STEP) ---
+        // Setup Variables
+        const sX = cleanNum(result.sum_x); const sY = cleanNum(result.sum_y);
+        const sXY = cleanNum(result.sum_xy); const sX2 = cleanNum(result.sum_x2);
+        const sY2 = cleanNum(result.sum_y2); const n = result.n;
+
+        // Numerator calculations
+        const numLeft = cleanNum(n * sXY); const numRight = cleanNum(sX * sY);
+        const numFinal = cleanNum(numLeft - numRight);
+
+        // Denominator calculations
+        const denLeft1 = cleanNum(n * sX2); const denLeft2 = cleanNum(Math.pow(sX, 2));
+        const denLeftFinal = cleanNum(denLeft1 - denLeft2);
+        const denRight1 = cleanNum(n * sY2); const denRight2 = cleanNum(Math.pow(sY, 2));
+        const denRightFinal = cleanNum(denRight1 - denRight2);
+        const denInner = cleanNum(denLeftFinal * denRightFinal);
+        const denFinal = cleanNum(Math.sqrt(denInner));
+
+        // Fraction Styles
+        const fractionStyle = "display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin: 0 6px; font-weight: 500;";
+        const numStyle = "border-bottom: 2px solid #333; padding: 0 4px 2px; width: 100%; text-align: center;";
+        const denStyle = "padding: 2px 4px 0; width: 100%; text-align: center;";
+
+        // Inject Pearson r Steps
+        let rSteps = `
+            <div style="display:grid; gap:16px; margin-top:8px;">
+                <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                    <span><strong>1. Substitute:</strong> r = </span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${n}(${sXY}) - (${sX})(${sY})</span>
+                        <span style="${denStyle}">&radic;([${n}(${sX2}) - (${sX})&sup2;] [${n}(${sY2}) - (${sY})&sup2;])</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                    <span><strong>2. Simplify:</strong> r = </span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${numLeft} - ${numRight}</span>
+                        <span style="${denStyle}">&radic;([${denLeft1} - ${denLeft2}] [${denRight1} - ${denRight2}])</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                    <span><strong>3. Subtract:</strong> r = </span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${numFinal}</span>
+                        <span style="${denStyle}">&radic;([${denLeftFinal}] [${denRightFinal}])</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                    <span><strong>4. Compute:</strong> r = </span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${numFinal}</span>
+                        <span style="${denStyle}">&radic;(${denInner})</span>
+                    </div>
+                    <span style="margin: 0 8px;">=</span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${numFinal}</span>
+                        <span style="${denStyle}">${denFinal}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.querySelector('[data-backend-output="pearson-r-substitution"]').innerHTML = rSteps;
+
+        // Setup T-Test Variables
+        const rVal = cleanNum(result.r_value);
+        const rSq = cleanNum(Math.pow(rVal, 2));
+        const df = n - 2;
+        const dfSqrt = cleanNum(Math.sqrt(df));
+        const tNum = cleanNum(rVal * dfSqrt);
+        const tDenInner = cleanNum(1 - rSq);
+        const tDenFinal = cleanNum(Math.sqrt(tDenInner));
+
+        // Inject T-Test Steps
+        let tSteps = `
+            <div style="display:grid; gap:16px; margin-top:8px;">
+                <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                    <span><strong>1. Substitute:</strong> t = </span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${rVal}&radic;(${n} - 2)</span>
+                        <span style="${denStyle}">&radic;(1 - ${rVal}&sup2;)</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                    <span><strong>2. Simplify:</strong> t = </span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${rVal}&radic;(${df})</span>
+                        <span style="${denStyle}">&radic;(1 - ${rSq})</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                    <span><strong>3. Compute:</strong> t = </span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${rVal}(${dfSqrt})</span>
+                        <span style="${denStyle}">&radic;(${tDenInner})</span>
+                    </div>
+                    <span style="margin: 0 8px;">=</span>
+                    <div style="${fractionStyle}">
+                        <span style="${numStyle}">${tNum}</span>
+                        <span style="${denStyle}">${tDenFinal}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.querySelector('[data-backend-output="pearson-t-substitution"]').innerHTML = tSteps;
+
+        document.querySelector('[data-backend-output="pearson-r"]').innerText = cleanNum(result.r_value);
+        document.querySelector('[data-backend-output="pearson-t"]').innerText = cleanNum(result.t_computed);
+
+        // --- 5. UPDATE GIVEN DATA REPORT ---
+        document.getElementById('report-x-values').innerText = `[${xArray.map(cleanNum).join(', ')}]`;
+        document.getElementById('report-y-values').innerText = `[${yArray.map(cleanNum).join(', ')}]`;
+        document.getElementById('report-n-value').innerText = result.n;
+
+        // --- 6. UPDATE DECISIONS & INTERPRETATIONS ---
+        document.querySelector('[data-backend-output="pearson-r-summary"]').innerText = cleanNum(result.r_value);
+        document.querySelector('[data-backend-output="pearson-interpretation"]').innerText = `${result.strength} ${result.direction} Correlation`;
+        
+        const decisionText = `Since |t computed| (${Math.abs(result.t_computed).toFixed(2)}) is ${result.reject_null ? 'greater' : 'less'} than the t-critical value (${result.t_critical.toFixed(2)}), we ${result.reject_null ? 'REJECT' : 'FAIL TO REJECT'} the Null Hypothesis.`;
+        document.querySelector('[data-backend-output="pearson-decision-rule"]').innerText = decisionText;
+
+        // --- 7. DRAW DYNAMIC SCATTER PLOT WITH AXES ---
+        const scatterPlaceholder = document.querySelector('.scatter-placeholder');
+        
+        const m_num = (result.n * result.sum_xy) - (result.sum_x * result.sum_y);
+        const m_den = (result.n * result.sum_x2) - Math.pow(result.sum_x, 2);
+        const m = m_den !== 0 ? m_num / m_den : 0;
+        const b = (result.sum_y - m * result.sum_x) / result.n;
+
+        const w = 560, h = 260, pad = 50; 
+        const minX = Math.min(...xArray), maxX = Math.max(...xArray);
+        const minY = Math.min(...yArray), maxY = Math.max(...yArray);
+        
+        const rangeX = (maxX - minX) === 0 ? 1 : (maxX - minX);
+        const rangeY = (maxY - minY) === 0 ? 1 : (maxY - minY);
+
+        const scaleX = (val) => pad + ((val - minX) / rangeX) * (w - pad * 2);
+        const scaleY = (val) => (h - pad) - ((val - minY) / rangeY) * (h - pad * 2);
+
+        let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:100%; display:block; padding: 10px; overflow: visible;">`;
+        
+        svgHTML += `<polyline points="${pad},${pad/2} ${pad},${h-pad} ${w-pad/2},${h-pad}" fill="none" stroke="#cbd5e1" stroke-width="2"/>`;
+
+        for (let i = 0; i <= 4; i++) {
+            let val = minY + (rangeY * (i / 4));
+            let yPos = scaleY(val);
+            svgHTML += `<line x1="${pad - 6}" y1="${yPos}" x2="${pad}" y2="${yPos}" stroke="#cbd5e1" stroke-width="2"/>`;
+            svgHTML += `<text x="${pad - 12}" y="${yPos + 4}" fill="#64748b" font-size="12" text-anchor="end">${cleanNum(val)}</text>`;
+        }
+
+        for (let i = 0; i <= 5; i++) {
+            let val = minX + (rangeX * (i / 5));
+            let xPos = scaleX(val);
+            svgHTML += `<line x1="${xPos}" y1="${h - pad}" x2="${xPos}" y2="${h - pad + 6}" stroke="#cbd5e1" stroke-width="2"/>`;
+            svgHTML += `<text x="${xPos}" y="${h - pad + 24}" fill="#64748b" font-size="12" text-anchor="middle">${cleanNum(val)}</text>`;
+        }
+
+        const y1 = m * minX + b;
+        const y2 = m * maxX + b;
+        svgHTML += `<line x1="${scaleX(minX)}" y1="${scaleY(y1)}" x2="${scaleX(maxX)}" y2="${scaleY(y2)}" stroke="#4c7df0" stroke-width="3" stroke-dasharray="6,6" style="opacity: 0.8;"/>`;
+
+        for(let i = 0; i < xArray.length; i++) {
+            let cx = scaleX(xArray[i]);
+            let cy = scaleY(yArray[i]);
+            svgHTML += `<circle cx="${cx}" cy="${cy}" r="6" fill="#a482eb" stroke="#ffffff" stroke-width="1.5" style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));" />`;
+        }
+
+        svgHTML += `</svg>`;
+        scatterPlaceholder.innerHTML = svgHTML;
+        scatterPlaceholder.style.background = '#ffffff'; 
+
+    } catch (error) {
+        console.error("Pearson Error:", error);
+        alert("Backend Error: Something went wrong with the data connection.");
+    }
+});
+
+// 3. ANOVA Connection
+// 3. ANOVA Connection (Perfect Alignment & Tight Spacing)
+document.querySelector('#anova-form').addEventListener('sigmatics:calculate-anova', async (e) => {
+    let groups = [];
+    
+    if (e.detail.inputMethod === 'manual' && e.detail.manualData.trim() !== '') {
+        const lines = e.detail.manualData.split('\n');
+        const parsedRows = lines.map(line => line.split(/[\s,]+/).filter(v => v !== '').map(Number));
+        const numGroups = Math.max(0, ...parsedRows.map(r => r.length));
+        groups = Array.from({ length: numGroups }, () => []);
+        parsedRows.forEach(row => {
+            row.forEach((val, i) => {
+                if (!isNaN(val)) groups[i].push(val);
+            });
+        });
+    } else {
+        groups = e.detail.groups.map(g => g.values.map(Number).filter(n => !isNaN(n)));
+    }
+
+    if (groups.length < 2) return alert("Please enter at least 2 groups with data.");
+
+    try {
+        const res = await fetch(`${API_URL}/anova`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ groups: groups, alpha: Number(e.detail.alpha) })
+        });
+        
+        if (!res.ok) throw await res.json();
+        const result = await res.json();
+        const cleanNum = (num) => Number(Number(num).toFixed(4));
+
+        // --- 1. POPULATE MEANS TABLE ---
+        const meanRow = document.getElementById('anova-mean-row');
+        meanRow.innerHTML = '<th scope="row">MEAN</th>';
+        result.group_means.forEach(m => { meanRow.innerHTML += `<td>${cleanNum(m)}</td>`; });
+        document.querySelector('[data-backend-output="anova-grand-mean"]').innerText = cleanNum(result.grand_mean);
+
+        // --- 2. STEP-BY-STEP SOLUTION (PERFECT ALIGNMENT) ---
+        const fractionStyle = "display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin: 0 6px; font-weight: 500;";
+        const numStyle = "border-bottom: 2px solid #333; padding: 0 4px 2px; width: 100%; text-align: center;";
+        const denStyle = "padding: 2px 4px 0; width: 100%; text-align: center;";
+
+        const anovaSteps = `
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem;">Degrees of Freedom</h3>
+                <p style="margin: 2px 0; font-size: 0.9rem;"><em>df<sub>between</sub></em> = k - 1 = ${groups.length} - 1 = <strong>${result.dfb}</strong></p>
+                <p style="margin: 2px 0; font-size: 0.9rem;"><em>df<sub>within</sub></em> = N - k = ${result.dft + 1} - ${groups.length} = <strong>${result.dfw}</strong></p>
+                <p style="margin: 2px 0; font-size: 0.9rem;"><em>df<sub>total</sub></em> = N - 1 = ${result.dft + 1} - 1 = <strong>${result.dft}</strong></p>
+
+                <h3 style="margin: 14px 0 6px; font-size: 0.95rem;">Sum of Squares (SS)</h3>
+                <p style="margin: 2px 0; font-size: 0.9rem;">SS<sub>Between</sub> = n&Sigma;(x&#772;<sub>i</sub> - GM)&sup2;</p>
+                <p style="margin: 2px 0; font-size: 0.9rem;">&rarr; <strong>SS<sub>Between</sub> = ${cleanNum(result.ssb)}</strong></p>
+                <p style="margin: 2px 0; font-size: 0.9rem;">SS<sub>Within</sub> = &Sigma;&Sigma;(x - x&#772;<sub>i</sub>)&sup2;</p>
+                <p style="margin: 2px 0; font-size: 0.9rem;">&rarr; <strong>SS<sub>Within</sub> = ${cleanNum(result.ssw)}</strong></p>
+            </div>
+
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem;">Mean Squares (MS)</h3>
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>MS<sub>Between</sub> = </span>
+                    <div style="${fractionStyle}"><span style="${numStyle}">SS<sub>Between</sub></span><span style="${denStyle}">DF<sub>Between</sub></span></div>
+                </div>
+
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>MS<sub>Within</sub> = </span>
+                    <div style="${fractionStyle}"><span style="${numStyle}">SS<sub>Within</sub></span><span style="${denStyle}">DF<sub>Within</sub></span></div>
+                </div>
+
+                <h3 style="margin: 14px 0 6px; font-size: 0.95rem;">Computed F-Statistic</h3>
+                <div style="display: flex; align-items: center; height: 40px; font-size: 0.9rem;">
+                    <span>F = </span>
+                    <div style="${fractionStyle}"><span style="${numStyle}">MS<sub>Between</sub></span><span style="${denStyle}">MS<sub>Within</sub></span></div>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem; visibility: hidden;">Calculation</h3>
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>MS<sub>Between</sub> = </span>
+                    <div style="${fractionStyle}"><span style="${numStyle}">${cleanNum(result.ssb)}</span><span style="${denStyle}">${result.dfb}</span></div>
+                    <span>= <strong style="margin-left:4px;">${cleanNum(result.msb)}</strong></span>
+                </div>
+
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>MS<sub>Within</sub> = </span>
+                    <div style="${fractionStyle}"><span style="${numStyle}">${cleanNum(result.ssw)}</span><span style="${denStyle}">${result.dfw}</span></div>
+                    <span>= <strong style="margin-left:4px;">${cleanNum(result.msw)}</strong></span>
+                </div>
+
+                <h3 style="margin: 14px 0 6px; font-size: 0.95rem; visibility: hidden;">Calculation</h3>
+                <div style="display: flex; align-items: center; height: 40px; font-size: 0.9rem;">
+                    <span>F = </span>
+                    <div style="${fractionStyle}"><span style="${numStyle}">${cleanNum(result.msb)}</span><span style="${denStyle}">${cleanNum(result.msw)}</span></div>
+                    <span>= <strong style="margin-left:4px;">${cleanNum(result.f_computed)}</strong></span>
+                </div>
+            </div>
+        `;
+        const solutionCard = document.querySelector('.anova-solution-card');
+        solutionCard.innerHTML = anovaSteps;
+        
+        // AGGRESSIVELY FIX ALL SPACING ISSUES VIA JAVASCRIPT
+        solutionCard.style.gap = '12px';
+        solutionCard.style.padding = '14px 20px';
+        
+        // Target the main interface grid and squish it together
+        const interfaceContainer = document.querySelector('.anova-interface');
+        if(interfaceContainer) interfaceContainer.style.gap = '12px';
+        
+        // Remove padding from top of subsequent screens
+        document.querySelector('.anova-final-screen').style.paddingTop = '0px';
+        document.querySelector('.anova-final-screen .summation-heading').style.marginBottom = '6px';
+        document.querySelector('.anova-tukey-screen').style.paddingTop = '0px';
+
+        // --- 3. THE FINAL ANOVA TABLE (With Thick White Borders!) ---
+        document.querySelector('[data-backend-output="anova-final-ss-between"]').innerText = cleanNum(result.ssb);
+        document.querySelector('[data-backend-output="anova-final-df-between"]').innerText = result.dfb;
+        document.querySelector('[data-backend-output="anova-final-ms-between"]').innerText = cleanNum(result.msb);
+        document.querySelector('[data-backend-output="anova-final-computed-f"]').innerText = cleanNum(result.f_computed);
+        document.querySelector('[data-backend-output="anova-final-critical-f"]').innerText = cleanNum(result.f_critical);
+
+        document.querySelector('[data-backend-output="anova-final-ss-within"]').innerText = cleanNum(result.ssw);
+        document.querySelector('[data-backend-output="anova-final-df-within"]').innerText = result.dfw;
+        document.querySelector('[data-backend-output="anova-final-ms-within"]').innerText = cleanNum(result.msw);
+        document.querySelector('[data-backend-output="anova-final-ss-total"]').innerText = cleanNum(result.sst);
+        document.querySelector('[data-backend-output="anova-final-df-total"]').innerText = result.dft;
+
+        document.querySelector('[data-backend-output="anova-final-within-f"]').innerText = "";
+        document.querySelector('[data-backend-output="anova-final-within-critical-f"]').innerText = "";
+        document.querySelector('[data-backend-output="anova-final-ms-total"]').innerText = "";
+        document.querySelector('[data-backend-output="anova-final-total-f"]').innerText = "";
+        document.querySelector('[data-backend-output="anova-final-total-critical-f"]').innerText = "";
+
+        // Inject the thick white dividing borders dynamically
+        const finalTableCells = document.querySelectorAll('.final-anova-table th, .final-anova-table td');
+        finalTableCells.forEach(cell => {
+            if (cell.cellIndex === 4 || cell.cellIndex === 5) cell.style.borderLeft = '3px solid #ffffff';
+        });
+        const withinCells = document.querySelectorAll('.final-anova-table tbody tr:nth-child(2) th, .final-anova-table tbody tr:nth-child(2) td');
+        withinCells.forEach(cell => cell.style.borderTop = '3px solid #ffffff');
+
+        // --- 4. DECISIONS & HYPOTHESIS ---
+        const decisionBox = document.querySelector('[data-backend-output="anova-hypothesis-decision"]');
+        decisionBox.innerHTML = `
+            <h3>Hypothesis Decision</h3>
+            <p>Since the Computed F (${cleanNum(result.f_computed)}) is ${result.reject_null ? 'greater' : 'less'} than the Critical F (${cleanNum(result.f_critical)}), we <strong style="color: ${result.reject_null ? '#aa7aff' : '#ff4a4a'}">${result.reject_null ? 'REJECT' : 'FAIL TO REJECT'}</strong> the Null Hypothesis.</p>
+            <p><strong>Conclusion:</strong> There is ${result.reject_null ? 'a significant' : 'no significant'} difference between the means of the groups.</p>
+        `;
+
+        // --- 5. CRITICAL VALUE LOOK-UP TABLE GENERATOR ---
+        const critHead = document.querySelector('.critical-table thead tr');
+        const critBody = document.querySelector('.critical-table tbody');
+        let headHTML = '<th scope="col"></th>';
+        result.crit_table.cols.forEach(c => { headHTML += `<th scope="col">df1=${c}</th>`; });
+        critHead.innerHTML = headHTML;
+        let bodyHTML = '';
+        result.crit_table.rows.forEach(row => {
+            bodyHTML += `<tr><th scope="row">df2=${row.df2}</th>`;
+            row.values.forEach((val, i) => {
+                let colDf1 = result.crit_table.cols[i];
+                let isTarget = (colDf1 === result.dfb && row.df2 === result.dfw);
+                let style = isTarget ? 'background-color: #fced95; color: #b77600; font-weight: bold; border: 2px solid #eab308; box-shadow: inset 0 0 0 1px #fff;' : '';
+                bodyHTML += `<td style="${style}">${cleanNum(val)}</td>`;
+            });
+            bodyHTML += `</tr>`;
+        });
+        critBody.innerHTML = bodyHTML;
+
+        // --- 6. TUKEY POST-HOC TEST ---
+        const tukeyBody = document.getElementById('tukey-results-body');
+        tukeyBody.innerHTML = '';
+        document.querySelector('[data-backend-output="tukey-hsd-value"]').innerText = cleanNum(result.hsd_value);
+
+        let significantPairsCount = 0;
+        result.tukey.forEach(t => {
+            if(t.significant) significantPairsCount++;
+            tukeyBody.innerHTML += `
+                <tr>
+                    <th scope="row">${t.name}</th>
+                    <td>${cleanNum(t.diff)}</td>
+                    <td style="color: ${t.significant ? '#059669' : '#dc2626'}; font-weight: bold;">
+                        ${t.significant ? 'Significant' : 'Not Significant'}
+                    </td>
+                </tr>
+            `;
+        });
+
+        const tukeyConclusion = document.querySelector('[data-backend-output="anova-final-conclusion"]');
+        tukeyConclusion.innerHTML = `
+            <h3>Final Conclusion</h3>
+            <p>Based on the Post-Hoc analysis comparing differences against the HSD margin (${cleanNum(result.hsd_value)}), there are <strong>${significantPairsCount}</strong> pairwise comparison(s) that show a statistically significant difference.</p>
+        `;
+
+        // --- 7. DYNAMIC BOX PLOT (SVG) ---
+        const boxPlaceholder = document.querySelector('.boxplot-placeholder');
+        const w = 640, h = 260, pad = 50;
+        const allVals = groups.flat();
+        const minVal = Math.min(...allVals); const maxVal = Math.max(...allVals);
+        const range = (maxVal - minVal) === 0 ? 1 : (maxVal - minVal);
+        const scaleY = (v) => (h - pad) - ((v - minVal) / range) * (h - pad * 2);
+        const stepX = (w - pad * 2) / (groups.length + 1);
+
+        let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:100%; display:block; padding: 10px; overflow: visible;">`;
+        svgHTML += `<polyline points="${pad},${pad/2} ${pad},${h-pad} ${w-pad/2},${h-pad}" fill="none" stroke="#cbd5e1" stroke-width="2"/>`;
+        
+        for(let i=0; i<=4; i++){
+            let v = minVal + (range * i/4);
+            let y = scaleY(v);
+            svgHTML += `<line x1="${pad-6}" y1="${y}" x2="${w-pad/2}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>`;
+            svgHTML += `<text x="${pad-12}" y="${y+4}" fill="#64748b" font-size="12" text-anchor="end">${cleanNum(v)}</text>`;
+        }
+
+        groups.forEach((g, i) => {
+            let sorted = [...g].sort((a,b)=>a-b);
+            let gMin = sorted[0], gMax = sorted[sorted.length-1], gMed = sorted[Math.floor(sorted.length/2)];
+            let gQ1 = sorted[Math.floor(sorted.length*0.25)], gQ3 = sorted[Math.floor(sorted.length*0.75)];
+            if(sorted.length < 4) { gQ1 = gMin; gQ3 = gMax; } 
+            let cx = pad + stepX * (i + 1), boxW = 34;
+
+            svgHTML += `<line x1="${cx}" y1="${scaleY(gMin)}" x2="${cx}" y2="${scaleY(gMax)}" stroke="#a482eb" stroke-width="2"/>`;
+            svgHTML += `<line x1="${cx-boxW/4}" y1="${scaleY(gMin)}" x2="${cx+boxW/4}" y2="${scaleY(gMin)}" stroke="#a482eb" stroke-width="2"/>`;
+            svgHTML += `<line x1="${cx-boxW/4}" y1="${scaleY(gMax)}" x2="${cx+boxW/4}" y2="${scaleY(gMax)}" stroke="#a482eb" stroke-width="2"/>`;
+            svgHTML += `<rect x="${cx-boxW/2}" y="${scaleY(gQ3)}" width="${boxW}" height="${Math.abs(scaleY(gQ1) - scaleY(gQ3))}" fill="#eaddff" stroke="#a482eb" stroke-width="2"/>`;
+            svgHTML += `<line x1="${cx-boxW/2}" y1="${scaleY(gMed)}" x2="${cx+boxW/2}" y2="${scaleY(gMed)}" stroke="#5e36b1" stroke-width="3"/>`;
+            svgHTML += `<text x="${cx}" y="${h-pad+24}" fill="#64748b" font-size="12" font-weight="bold" text-anchor="middle">Group ${String.fromCharCode(65+i)}</text>`;
+        });
+        svgHTML += `</svg>`;
+        boxPlaceholder.innerHTML = svgHTML;
+
+    } catch (error) {
+        console.error("ANOVA Frontend Error:", error);
+        alert("Network Error: Could not reach the backend.");
+    }
+});
+
+// 4. T-Test Connection
+    const injectTTestStepByStep = (htmlContent) => {
+    let container = document.getElementById('ttest-step-by-step-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'ttest-step-by-step-container';
+        const resultsHeading = document.querySelector('.ttest-results-screen .summation-heading');
+        resultsHeading.parentNode.insertBefore(container, resultsHeading);
+    }
+
+    // Convert strict Grid to a safe Flex layout so it never collapses during export
+    const safeContent = htmlContent.replace(/<div>/g, '<div style="flex: 1; min-width: 200px;">');
+
+    container.innerHTML = `
+        <h2 style="margin: 24px 0 12px; font-size: 1.45rem;">Step-by-Step Solution</h2>
+        <section class="panel" style="gap: 16px; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: flex-start; height: auto !important; min-height: min-content !important; margin-bottom: 55px !important; box-sizing: border-box; width: 100%;">
+            ${safeContent}
+        </section>
+    `;
+};
+
+// Rock-solid Block CSS for perfect fraction stacking in screenshots
+const ttestFractionStyle = "display:inline-block; vertical-align:middle; margin: 0 6px; font-weight: 500; text-align: center;";
+const ttestNumStyle = "border-bottom: 2px solid #333; padding: 0 6px 2px; display: block;";
+const ttestDenStyle = "padding: 2px 6px 0; display: block;";
+// NEW: T-Test Dynamic Chart Generator (Magenta/Purple Palette)
+const updateTTestCharts = (dataArray) => {
+    const freqMap = {};
+    dataArray.forEach(num => { freqMap[num] = (freqMap[num] || 0) + 1; });
+    const uniqueVals = Object.keys(freqMap).map(Number).sort((a,b) => a - b);
+    const maxFreq = Math.max(...Object.values(freqMap));
+    const n = dataArray.length;
+
+    const THEME = { main: '#c160df', ink: '#050505' };
+    const PALETTE = ['#c160df', '#a53ebd', '#dba2eb', '#8e2ba3', '#e8c4f1'];
+
+    // 1. Histogram
+    const plotArea = document.querySelector('.ttest-chart-view[data-ttest-chart-view="histogram"] .plot-area');
+    const yLabels = document.querySelector('.ttest-chart-view[data-ttest-chart-view="histogram"] .y-labels');
+    if(plotArea && yLabels) {
+        yLabels.innerHTML = `<span>${maxFreq}</span><span>${(maxFreq * 0.75).toFixed(1)}</span><span>${(maxFreq * 0.5).toFixed(1)}</span><span>${(maxFreq * 0.25).toFixed(1)}</span><span>0</span>`;
+        plotArea.style.display = 'flex'; plotArea.style.alignItems = 'flex-end'; plotArea.style.justifyContent = 'center'; plotArea.style.gap = '0';
+        plotArea.innerHTML = '';
+        [0, 25, 50, 75].forEach(top => { plotArea.innerHTML += `<div style="position:absolute; top:${top}%; left:0; width:100%; height:1px; background:#e2e8f0; z-index:0;"></div>`; });
+        uniqueVals.forEach((val, i) => {
+            let count = freqMap[val];
+            let heightPercent = Math.max(2, (count / maxFreq) * 100);
+            let barColor = PALETTE[i % PALETTE.length];
+            plotArea.innerHTML += `
+                <div style="height: 100%; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; z-index: 1;">
+                    <div style="height: ${heightPercent}%; width: 100%; background: ${barColor}; border: 1px solid #ffffff; border-bottom: none; display: flex; justify-content: center; padding-top: 4px; transition: 0.3s;">
+                        <span style="color: white; font-weight: bold; font-size: 0.85rem; text-shadow: 0 1px 2px rgba(0,0,0,0.6);">${count}</span>
+                    </div>
+                    <strong style="margin-top: 8px; font-size: 0.95rem; color: ${THEME.ink};">${val}</strong>
+                </div>`;
+        });
+    }
+
+    // 2. Pie Chart (Flawless SVG Export Fix)
+    const pieContainer = document.querySelector('.ttest-chart-view[data-ttest-chart-view="pie"]');
+    const piePlaceholder = pieContainer.querySelector('.pie-placeholder');
+    if(piePlaceholder) {
+        let cumulativeAngle = -Math.PI / 2;
+        let svgPaths = '<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; display:block;">';
+        let legendHTML = '<div class="pie-legend" style="margin-top:20px; display:flex; flex-wrap:wrap; gap:16px; justify-content:center;">';
+        
+        uniqueVals.forEach((val, i) => {
+            const count = freqMap[val]; 
+            const percentage = count / n; 
+            const angle = percentage * 2 * Math.PI;
+            const color = PALETTE[i % PALETTE.length];
+            
+            if (percentage === 1) {
+                // Failsafe for a 100% pie chart
+                svgPaths += `<circle cx="150" cy="150" r="120" fill="${color}" stroke="#ffffff" stroke-width="2" />`;
+                svgPaths += `<text x="150" y="156" fill="#ffffff" font-weight="900" font-size="15px" text-anchor="middle" style="text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events:none;">100%</text>`;
+            } else {
+                const x1 = 150 + 120 * Math.cos(cumulativeAngle);
+                const y1 = 150 + 120 * Math.sin(cumulativeAngle);
+                const midAngle = cumulativeAngle + (angle / 2);
+                cumulativeAngle += angle;
+                const x2 = 150 + 120 * Math.cos(cumulativeAngle);
+                const y2 = 150 + 120 * Math.sin(cumulativeAngle);
+                
+                const largeArcFlag = percentage > 0.5 ? 1 : 0;
+                
+                // Properly self-closing path tag
+                svgPaths += `<path d="M 150 150 L ${x1} ${y1} A 120 120 0 ${largeArcFlag} 1 ${x2} ${y2} Z" fill="${color}" stroke="#ffffff" stroke-width="2" />`;
+                
+                if(percentage >= 0.05) {
+                    const labelX = 150 + 70 * Math.cos(midAngle);
+                    const labelY = 150 + 70 * Math.sin(midAngle);
+                    svgPaths += `<text x="${labelX}" y="${labelY + 6}" fill="#ffffff" font-weight="900" font-size="15px" text-anchor="middle" style="text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events:none;">${(percentage * 100).toFixed(0)}%</text>`;
+                }
+            }
+            legendHTML += `<div style="display:flex; align-items:center; gap:6px;"><div style="width:14px; height:14px; background:${color}; border-radius:3px;"></div><span style="font-weight:bold; font-size:1rem; color:${THEME.ink};">${val}</span></div>`;
+        });
+        
+        svgPaths += '</svg>';
+        piePlaceholder.style.background = "none";
+        piePlaceholder.style.width = "220px"; 
+        piePlaceholder.style.height = "220px";
+        piePlaceholder.style.margin = "0 auto"; 
+        piePlaceholder.style.position = "relative"; 
+        piePlaceholder.innerHTML = svgPaths;
+        
+        let existingLegend = pieContainer.querySelector('.pie-legend');
+        if(existingLegend) existingLegend.remove();
+        pieContainer.insertAdjacentHTML('beforeend', legendHTML);
+    }
+
+    // 3. Line Graph
+    const linePlaceholder = document.querySelector('.ttest-chart-view[data-ttest-chart-view="line"] .line-placeholder');
+    if(linePlaceholder) {
+        linePlaceholder.style.borderLeft = "2px solid #cbd5e1"; linePlaceholder.style.borderBottom = "2px solid #cbd5e1";
+        const lineSvg = linePlaceholder.querySelector('svg');
+        const svgWidth = 640; const svgHeight = 240; const padX = 50; const padY = 40;
+        let points = []; let circles = ''; let svgLabels = '';
+        const stepX = (svgWidth - padX * 2) / Math.max(1, uniqueVals.length - 1);
+        uniqueVals.forEach((val, i) => {
+            let count = freqMap[val];
+            let x = padX + (i * stepX); let y = padY + (svgHeight - padY * 2) * (1 - (count / maxFreq));
+            if (uniqueVals.length === 1) x = svgWidth / 2;
+            points.push(`${x},${y}`);
+            circles += `<circle cx="${x}" cy="${y}" r="7" style="fill:${THEME.main}; stroke:none;"></circle>`;
+            svgLabels += `<text x="${x}" y="${svgHeight - 5}" text-anchor="middle" fill="${THEME.ink}" font-family="Arial" font-weight="bold" font-size="14px">${val}</text>`;
+        });
+        let dPath = "M " + points[0] + (points.length > 1 ? " " + points.slice(1).map(p => "L " + p).join(" ") : "");
+        lineSvg.innerHTML = `<path d="${dPath}" fill="none" stroke="${THEME.main}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path><g>${circles}</g><g>${svgLabels}</g>`;
+    }
+
+    // 4. Bar Graph
+    const simpleBarPlaceholder = document.querySelector('.ttest-chart-view[data-ttest-chart-view="bar"] .simple-bar-placeholder');
+    if(simpleBarPlaceholder) {
+        simpleBarPlaceholder.style.borderLeft = "2px solid #cbd5e1"; 
+        simpleBarPlaceholder.style.borderBottom = "2px solid #cbd5e1";
+        simpleBarPlaceholder.style.display = "flex"; 
+        simpleBarPlaceholder.style.justifyContent = "flex-start"; // Aligns left
+        simpleBarPlaceholder.style.overflowX = "auto"; // Triggers horizontal scroll
+        simpleBarPlaceholder.style.gap = "2px"; // Pushes bars apart
+        simpleBarPlaceholder.style.alignItems = "flex-end"; 
+        simpleBarPlaceholder.style.height = "220px"; 
+        simpleBarPlaceholder.style.paddingBottom = "10px";
+        
+        let simpleBarHTML = '';
+        uniqueVals.forEach((val, i) => {
+            let count = freqMap[val]; 
+            let heightPercent = Math.max(5, (count / maxFreq) * 100); 
+            const color = PALETTE[i % PALETTE.length];
+            simpleBarHTML += `<div style="display:flex; flex-direction:column; align-items:center; gap:8px; width: 45px; flex-shrink: 0;">
+                <div style="height: 180px; width: 100%; display: flex; align-items: flex-end; justify-content: center;">
+                    <span style="height: ${heightPercent}%; background: ${color}; width: 35px; border-radius: 4px 4px 0 0; display: block; border: none !important;"></span>
+                </div><strong style="font-size:1rem; color:${THEME.ink}; font-weight: bold;">${val}</strong></div>`;
+        });
+        simpleBarPlaceholder.innerHTML = simpleBarHTML;
+    }
+};
+
+// --- ONE SAMPLE T-TEST LISTENER ---
+document.querySelector('#one-sample-form').addEventListener('sigmatics:calculate-one-sample-t-test', async (e) => {
+    const data1 = parseData(e.detail.sampleData);
+    if (data1.length < 2) return alert("Please enter at least 2 numbers.");
+
+    try {
+        const res = await fetch(`${API_URL}/ttest`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ test_mode: "one-sample", data1: data1, target_mean: Number(e.detail.hypothesizedMean), alpha: Number(e.detail.alpha) })
+        });
+        const result = await res.json();
+        const cleanNum = (num) => Number(Number(num).toFixed(4));
+
+        document.querySelector('[data-backend-output="one-sample-count"]').innerText = result.n1;
+        document.querySelector('[data-backend-output="one-sample-mean"]').innerText = cleanNum(result.mean1);
+        document.querySelector('[data-backend-output="one-sample-std"]').innerText = cleanNum(result.std1);
+
+        const stepsHTML = `
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem;">Degrees of Freedom</h3>
+                <p style="margin: 2px 0; font-size: 0.9rem;"><em>df</em> = n - 1 = ${result.n1} - 1 = <strong>${result.df}</strong></p>
+            </div>
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem;">Standard Error (SE)</h3>
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>SE = </span>
+                    <div style="${ttestFractionStyle}"><span style="${ttestNumStyle}">s</span><span style="${ttestDenStyle}">&radic;n</span></div>
+                    <span>= </span>
+                    <div style="${ttestFractionStyle}"><span style="${ttestNumStyle}">${cleanNum(result.std1)}</span><span style="${ttestDenStyle}">&radic;${result.n1}</span></div>
+                    <span>= <strong>${cleanNum(result.se)}</strong></span>
+                </div>
+            </div>
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem;">Computed T-Statistic</h3>
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>t = </span>
+                    <div style="${ttestFractionStyle}"><span style="${ttestNumStyle}">x&#772; - &mu;</span><span style="${ttestDenStyle}">SE</span></div>
+                    <span>= </span>
+                    <div style="${ttestFractionStyle}"><span style="${ttestNumStyle}">${cleanNum(result.mean1)} - ${cleanNum(result.target_mean)}</span><span style="${ttestDenStyle}">${cleanNum(result.se)}</span></div>
+                    <span>= <strong>${cleanNum(result.t_computed)}</strong></span>
+                </div>
+            </div>
+        `;
+        injectTTestStepByStep(stepsHTML);
+
+        document.querySelector('[data-backend-output="one-sample-target-mean-result"]').innerText = cleanNum(result.target_mean);
+        document.querySelector('[data-backend-output="one-sample-df"]').innerText = result.df;
+        document.querySelector('[data-backend-output="one-sample-computed-t"]').innerText = cleanNum(result.t_computed);
+        document.querySelector('[data-backend-output="one-sample-critical-value"]').innerText = cleanNum(result.t_critical);
+        
+        document.querySelectorAll('.ttest-result-table th, .ttest-result-table td').forEach(cell => cell.style.borderLeft = '3px solid #ffffff');
+
+        const decBox = document.querySelector('[data-backend-output="t-test-decision-sentence"]');
+        decBox.innerHTML = `Since |t computed| (${Math.abs(result.t_computed).toFixed(2)}) is ${result.reject_null ? 'greater' : 'less'} than the t-critical value (${result.t_critical.toFixed(2)}), we <strong style="color: ${result.reject_null ? '#aa7aff' : '#ff4a4a'}">${result.reject_null ? 'REJECT' : 'FAIL TO REJECT'}</strong> the Null Hypothesis.`;
+        document.querySelector('[data-backend-output="t-test-conclusion-sentence"]').innerText = `There is ${result.reject_null ? 'a significant' : 'no significant'} difference from the target mean.`;
+
+        // Update Charts
+        updateTTestCharts(data1);
+
+    } catch (err) { console.error(err); alert("Backend connection error."); }
+});
+
+// --- TWO SAMPLE T-TEST LISTENER ---
+document.querySelector('#one-sample-form').addEventListener('sigmatics:calculate-two-sample-t-test', async (e) => {
+    const data1 = parseData(e.detail.groupOneData);
+    const data2 = parseData(e.detail.groupTwoData);
+    if (data1.length < 2 || data2.length < 2) return alert("Please enter at least 2 numbers per group.");
+
+    try {
+        const res = await fetch(`${API_URL}/ttest`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ test_mode: "two-sample", data1: data1, data2: data2, alpha: Number(e.detail.alpha) })
+        });
+        const result = await res.json();
+        const cleanNum = (num) => Number(Number(num).toFixed(4));
+
+        document.querySelector('[data-backend-output="two-sample-group-one-count"]').innerText = result.n1;
+        document.querySelector('[data-backend-output="two-sample-group-one-mean"]').innerText = cleanNum(result.mean1);
+        document.querySelector('[data-backend-output="two-sample-group-one-variance"]').innerText = cleanNum(result.var1);
+        document.querySelector('[data-backend-output="two-sample-group-two-count"]').innerText = result.n2;
+        document.querySelector('[data-backend-output="two-sample-group-two-mean"]').innerText = cleanNum(result.mean2);
+        document.querySelector('[data-backend-output="two-sample-group-two-variance"]').innerText = cleanNum(result.var2);
+
+        const stepsHTML = `
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem;">Degrees of Freedom & Pooled Var</h3>
+                <p style="margin: 2px 0; font-size: 0.9rem;"><em>df</em> = n<sub>1</sub> + n<sub>2</sub> - 2 = <strong>${result.df}</strong></p>
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>S&sup2;<sub>p</sub> = </span>
+                    <div style="${ttestFractionStyle}"><span style="${ttestNumStyle}">(n<sub>1</sub>-1)s<sub>1</sub>&sup2; + (n<sub>2</sub>-1)s<sub>2</sub>&sup2;</span><span style="${ttestDenStyle}">df</span></div>
+                    <span>= <strong>${cleanNum(result.sp2)}</strong></span>
+                </div>
+            </div>
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem;">Standard Error (SE)</h3>
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>SE = &radic; [ S&sup2;<sub>p</sub> ( 1/n<sub>1</sub> + 1/n<sub>2</sub> ) ]</span>
+                </div>
+                <div style="display: flex; align-items: center; font-size: 0.9rem; margin-top: 4px;">
+                    <span>SE = &radic; [ ${cleanNum(result.sp2)} ( 1/${result.n1} + 1/${result.n2} ) ] = <strong>${cleanNum(result.se)}</strong></span>
+                </div>
+            </div>
+            <div>
+                <h3 style="margin: 0 0 6px; font-size: 0.95rem;">Computed T-Statistic</h3>
+                <div style="display: flex; align-items: center; height: 46px; font-size: 0.9rem;">
+                    <span>t = </span>
+                    <div style="${ttestFractionStyle}"><span style="${ttestNumStyle}">x&#772;<sub>1</sub> - x&#772;<sub>2</sub></span><span style="${ttestDenStyle}">SE</span></div>
+                    <span>= </span>
+                    <div style="${ttestFractionStyle}"><span style="${ttestNumStyle}">${cleanNum(result.mean1)} - ${cleanNum(result.mean2)}</span><span style="${ttestDenStyle}">${cleanNum(result.se)}</span></div>
+                    <span>= <strong>${cleanNum(result.t_computed)}</strong></span>
+                </div>
+            </div>
+        `;
+        injectTTestStepByStep(stepsHTML);
+
+        document.querySelector('[data-backend-output="two-sample-target-mean-result"]').innerText = "0"; 
+        document.querySelector('[data-backend-output="two-sample-df"]').innerText = result.df;
+        document.querySelector('[data-backend-output="two-sample-computed-t"]').innerText = cleanNum(result.t_computed);
+        document.querySelector('[data-backend-output="two-sample-critical-value"]').innerText = cleanNum(result.t_critical);
+
+        document.querySelectorAll('.ttest-result-table th, .ttest-result-table td').forEach(cell => cell.style.borderLeft = '3px solid #ffffff');
+
+        const decBox = document.querySelector('[data-backend-output="t-test-decision-sentence"]');
+        decBox.innerHTML = `Since |t computed| (${Math.abs(result.t_computed).toFixed(2)}) is ${result.reject_null ? 'greater' : 'less'} than the t-critical value (${result.t_critical.toFixed(2)}), we <strong style="color: ${result.reject_null ? '#aa7aff' : '#ff4a4a'}">${result.reject_null ? 'REJECT' : 'FAIL TO REJECT'}</strong> the Null Hypothesis.`;
+        document.querySelector('[data-backend-output="t-test-conclusion-sentence"]').innerText = `There is ${result.reject_null ? 'a significant' : 'no significant'} difference between the two groups.`;
+
+        // Update Charts with combined data
+        updateTTestCharts([...data1, ...data2]);
+
+    } catch (err) { console.error(err); alert("Backend connection error."); }
+});
+</script>
+</body>
+</html>
